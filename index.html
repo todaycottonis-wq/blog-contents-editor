@@ -383,6 +383,7 @@ body{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',system-ui,-appl
 .hbtns button{height:42px;padding:0 18px;border-radius:999px;border:1px solid rgba(49,130,246,.25);background:#fff;font-weight:700;font-size:14.5px;color:var(--ink)}
 .hbtns button:hover{border-color:var(--acc);color:var(--acc)}
 .hbtns button[disabled],.hbtns button[disabled]:hover{opacity:.62;cursor:not-allowed;color:#555;border-color:#d8d8dc;background:rgba(255,255,255,.5)}
+.lsx-newb{background:#E0FFBA!important;color:#111!important}
 .soonb{display:inline-block;margin-left:8px;font-size:10.5px;font-weight:600;color:#6a6a72;background:#eee;border-radius:99px;padding:2px 8px;vertical-align:middle}
 .wtools{display:flex;align-items:center;gap:8px}
 .wtools select{height:36px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;font-weight:500;color:var(--g2)}
@@ -804,12 +805,15 @@ body{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',system-ui,sans-
 <div class="pv" id="v-ws" hidden><div class="shell"><aside class="side" data-side="ws"></aside>
   <main class="wm">
     <div class="wtop"><div class="sbox"><input id="wq" placeholder="워크스페이스 검색" aria-label="워크스페이스 검색"></div><span class="wspacer"></span><a class="btn sm" href="/templates">템플릿 보러가기</a><button class="btn pri sm" data-new>+ 새로 만들기</button><span id="wpf"></span></div>
-    <div class="whero"><h3>오늘은 어떤 콘텐츠를 만들어볼까요?</h3><div class="hbtns"><button data-start="blog:new">블로그형 만들기</button><button data-start="qna:new">질답형 만들기</button><button data-start="dict:new">사전형 만들기</button><button type="button" disabled>일반 텍스트형 만들기<span class="soonb">오픈 예정</span></button></div></div>
+    <div class="whero"><h3>오늘은 어떤 콘텐츠를 만들어볼까요?</h3><div class="hbtns"><button data-start="blog:new">블로그형 만들기</button><button data-start="qna:new">질답형 만들기</button><button data-start="dict:new">사전형 만들기</button><button type="button" disabled>일반 텍스트형 만들기<span class="soonb">오픈 예정</span></button><button type="button" data-go="/sites">웹사이트 만들기<span class="soonb lsx-newb">NEW</span></button></div></div>
     <div class="wh"><h2>워크스페이스</h2><div class="wtools"><select id="wsort" aria-label="정렬"><option value="u">수정된 날짜</option><option value="n">이름순</option></select><div class="vt"><button data-wv="grid" class="on" title="카드로 보기" aria-label="카드로 보기">▦</button><button data-wv="list" title="목록으로 보기" aria-label="목록으로 보기">☰</button></div></div></div>
     <div class="chips" id="wf" style="margin:-6px 0 20px"></div><div class="grid" id="wg"></div></main></div></div>
 
 <div class="pv" id="v-tpl" hidden><div class="shell"><aside class="side" data-side="tpl"></aside>
   <main class="wm"><div class="wh"><h2>템플릿</h2><div class="chips" id="tf"></div></div><div class="grid" id="tg"></div></main></div></div>
+
+<div class="pv" id="v-site" hidden><div class="shell"><aside class="side" data-side="site"></aside>
+  <main class="wm" id="lsx"></main></div></div>
 
 <div class="pv" id="v-acct" hidden><div class="shell"><aside class="side" data-side="acct"></aside>
   <main class="wm"><div class="wh"><h2>내 계정</h2></div><div id="acct"></div></main></div></div>
@@ -829,6 +833,9 @@ body{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',system-ui,sans-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="/assets/sites-core.js"></script>
+<script src="/assets/sites-templates.js"></script>
+<script src="/assets/sites-app.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -2128,7 +2135,7 @@ function ago(t){
 }
 function sideHTML(active){
   return '<a class="brand" href="/"><svg class="lmg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="7" width="13" height="13" rx="3"/><path d="M8 4.5h9a3.5 3.5 0 013.5 3.5v9"/></svg>Layered Studio</a><button class="btn pri block" data-new>+ 새로 만들기</button>'
-   +'<nav><a class="ni'+(active==='ws'?' on':'')+'" href="/workspace">워크스페이스</a><a class="ni'+(active==='tpl'?' on':'')+'" href="/templates">템플릿</a><a class="ni'+(active==='acct'?' on':'')+'" href="/account">내 계정</a></nav>'
+   +'<nav><a class="ni'+(active==='ws'?' on':'')+'" href="/workspace">워크스페이스</a><a class="ni'+(active==='tpl'?' on':'')+'" href="/templates">템플릿</a><a class="ni'+(active==='site'?' on':'')+'" href="/sites">웹사이트<span class="soonb lsx-newb">NEW</span></a><a class="ni'+(active==='acct'?' on':'')+'" href="/account">내 계정</a></nav>'
    ;
 }
 qa('[data-side]').forEach(a=>a.innerHTML=sideHTML(a.dataset.side));
@@ -2313,14 +2320,14 @@ function renderLegal(path){
   document.title=d.title+' · Layered Studio';
 }
 let curView='';let authReady=false;
-const NAVP=['/','/workspace','/templates','/editor','/account'];
+const NAVP=['/','/workspace','/templates','/editor','/account','/sites'];
 function nav(path,replace){
   if(location.pathname===path&&!location.hash){route();return}
   history[replace?'replaceState':'pushState'](null,'',path);route();
 }
-const GUARDED=['v-ws','v-tpl','v-editor'];
+const GUARDED=['v-ws','v-tpl','v-editor','v-site'];
 function fitZoom(){const sg=$('#stage');st.zoom=Math.max(.25,Math.min(1,(sg.clientHeight-48)/H,(sg.clientWidth-48)/W));applyZoom()}
-const VIEWS={'/':'v-home','/workspace':'v-ws','/templates':'v-tpl','/account':'v-acct','/terms':'v-legal','/privacy':'v-legal','/editor':'v-editor'};
+const VIEWS={'/':'v-home','/workspace':'v-ws','/templates':'v-tpl','/account':'v-acct','/sites':'v-site','/terms':'v-legal','/privacy':'v-legal','/editor':'v-editor'};
 function route(){
   const hm=/^#(\/[a-z]*)/.exec(location.hash);  /* 예전 #/workspace 링크는 /workspace 로 바꿔요 */
   if(hm){history.replaceState(null,'',hm[1]+location.search)}
@@ -2339,6 +2346,7 @@ function route(){
   if(id==='v-ws')renderWs();
   if(id==='v-tpl')renderTpl();
   if(id==='v-acct')renderAcct();
+  if(id==='v-site'){if(window.LSites)window.LSites.mount($('#lsx'),{toast,track});else toast('웹사이트 편집기를 불러오지 못했어요. 새로고침해 주세요')}
   if(id==='v-legal')renderLegal(p);else if(document.title!=='Layered Studio'&&/· Layered Studio$/.test(document.title))document.title='Layered Studio';
   if(id==='v-editor')requestAnimationFrame(fitZoom);
   track('view',{v:id.slice(2)});
@@ -2356,6 +2364,7 @@ document.addEventListener('click',async e=>{
   const pm=t.closest('[data-pfm]');if(pm){const m=pm.nextElementSibling,was=m.hidden;qa('.pfm').forEach(x=>x.hidden=true);m.hidden=!was;return}
   if(t.closest('.pfm a'))qa('.pfm').forEach(x=>x.hidden=true);
   if(t.closest('[data-pfout]')){qa('.pfm').forEach(x=>x.hidden=true);try{await sb.auth.signOut()}catch(err){}toast('로그아웃했어요');nav('/');return}
+  const go=t.closest('[data-go]');if(go){nav(go.dataset.go);return}
   const sc=t.closest('[data-start]');if(sc){const [pf,kind]=sc.dataset.start.split(':');if(!user){loginGate(sc.dataset.start);return}closeModal();track('start_click',{pf,kind});startTemplate(pf,kind);return}
   const gt=t.closest('[data-gate]');if(gt){e.preventDefault();if(user)nav('/workspace');else loginGate('');return}
   const lgn=t.closest('[data-login]');if(lgn){e.preventDefault();if(user)nav('/workspace');else googleLogin();return}

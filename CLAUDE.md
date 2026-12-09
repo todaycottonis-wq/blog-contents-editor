@@ -98,3 +98,11 @@
 - 붙여넣은 글은 **모두 본문**으로 들어감(`첫 줄을 제목으로 표지 페이지 만들기` 기본 해제). 본문 블록은 기본 글자 크기·자간(-0.6)·행간(2.1)·문단 간격 그대로, 세로 위치는 가운데. 페이지를 나눌 때 위아래 여백이 남도록 `BULK_PAD`(84px)만큼 덜 채움(`pageOverflow(pg,pad)`).
 - (7차 추가) **줄바꿈 규칙**: `bulkBuild`가 글을 줄 단위로 읽음. 빈 줄이 있으면 빈 줄=문단 구분(문단 사이 기본 간격), 문단 안의 엔터=`<br>`(같은 문단 줄바꿈). 빈 줄이 하나도 없으면 예전처럼 엔터마다 새 문단. 모달의 `줄바꿈 방식`(자동/엔터마다 문단/빈 줄로 문단 구분)으로 고를 수 있음. 한 줄만 적은 `---`(또는 `===`, `***`)는 그 자리에서 새 페이지. 페이지가 넘치면 문단 단위 → 줄바꿈 단위 → 문장 → 단어 순으로만 쪼갬.
 - (8차) **한 페이지 본문 최대 6줄**: `bulkBuild`의 `fits()`가 높이뿐 아니라 렌더된 줄 수(`.tx > div`의 `offsetHeight/lineHeight` 합)가 `opt.maxLines`(기본 6, 모달에서 4~10·제한 없음 선택)를 넘지 않는지 확인. **블로그형 본문에 긴 글(140자 초과 또는 7줄 초과)을 붙여넣으면** `offerSplit`이 "나눠서 담기 / 그대로 붙여넣기"를 물어봄. 나눠 담으면 `bulkBuild(…,{replacePage:true})`로 빈 본문 페이지는 새 페이지들로 대체됨.
+
+## 2026-12-09 웹사이트 템플릿 (/sites)
+- 카드뉴스와 별개로 **웹사이트 만들기** 화면 추가: 주소 `/sites`(`v-site`, 로그인 필수 `GUARDED`), 사이드바 "웹사이트 NEW", 워크스페이스 상단 "웹사이트 만들기"(`data-go`). `vercel.json`에 `/sites` rewrite 추가.
+- 코드는 `index.html` 밖 3개 파일(IIFE, 전역 `window.LSX`/`window.LSites`): `assets/sites-core.js`(섹션 19종 렌더러 `S`, 기본값 `DEF`, 공통 사이트 CSS, `buildHTML(site,mode)`), `assets/sites-templates.js`(오리지널 템플릿 12종 `TEMPLATES`, 분류 `CATS`, `blankSite`), `assets/sites-app.js`(갤러리 + 편집기 + 내보내기). `index.html`의 `route()`가 `LSites.mount($('#lsx'),{toast,track})` 호출.
+- 데이터: `site={name,title,desc,tpl,theme:{bg,fg,acc,accfg,alt,dark,darkfg,fh,fb,hw,ht,r,pill,upper,mw,h1},sections:[{type,bg,variant,cols,anchor,...내용}]}`. 사진은 dataURL(긴 변 1600px), 빈 사진은 `ph1~ph6` 그라데이션. 저장은 IndexedDB `ls_sites`(브라우저에만).
+- 편집: iframe 안에서 글자 직접 수정(`data-e` 경로, contenteditable plaintext-only), 사진·링크·아이콘은 클릭 후 오른쪽 패널. 섹션 추가/순서/복제/삭제, 되돌리기 80단계, 데스크톱·태블릿·모바일 미리보기.
+- 내보내기: HTML 한 파일(반응형, 프리텐다드 CDN + Google Fonts, 모바일 메뉴 스크립트), 전체 화면 PNG 데스크톱 1440px / 모바일 390px(숨은 iframe에 html-to-image CDN 로드, 캔버스 한도 때문에 배율 자동 조정). 트래킹 이벤트 `site_start`, `site_export`.
+- 템플릿 문구·브랜드명은 모두 가상, 실제 서비스(피그마 등) 템플릿 복제 아님.
