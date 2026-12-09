@@ -16,7 +16,7 @@ const FONTS={
   gowun:{n:'고운바탕',f:"'Gowun Batang'",g:'Gowun+Batang:wght@400;700'},
   playfair:{n:'Playfair (영문) + 본명조',f:"'Playfair Display','Noto Serif KR'",g:'Playfair+Display:ital,wght@0,400;0,600;0,700;1,400',also:'serif'},
 };
-function fam(k){const f=FONTS[k]||FONTS.pretendard;return f.f+(f.sans?",'Pretendard Variable',system-ui,-apple-system,sans-serif":",'Noto Serif KR',serif")}
+function fam(k){const f=FONTS[k]||FONTS.pretendard;return f.f+(f.sans?(/Pretendard/.test(f.f)?'':",'Pretendard Variable'")+",system-ui,-apple-system,sans-serif":(/Noto Serif/.test(f.f)?'':",'Noto Serif KR'")+",serif")}
 function fontKeys(t){const s=new Set([t.fh,t.fb]);[...s].forEach(k=>{const f=FONTS[k];if(f&&f.also)s.add(f.also);if(f&&!f.sans)s.add('serif')});return [...s].filter(k=>FONTS[k])}
 /* mode: 'edit' | 'html' | 'png'  — html은 외부 CDN, 나머지는 같은 사이트의 로컬 프리텐다드 */
 function fontHead(t,mode,text){

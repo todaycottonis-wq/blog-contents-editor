@@ -106,3 +106,4 @@
 - 편집: iframe 안에서 글자 직접 수정(`data-e` 경로, contenteditable plaintext-only), 사진·링크·아이콘은 클릭 후 오른쪽 패널. 섹션 추가/순서/복제/삭제, 되돌리기 80단계, 데스크톱·태블릿·모바일 미리보기.
 - 내보내기: HTML 한 파일(반응형, 프리텐다드 CDN + Google Fonts, 모바일 메뉴 스크립트), 전체 화면 PNG 데스크톱 1440px / 모바일 390px(숨은 iframe에 html-to-image CDN 로드, 캔버스 한도 때문에 배율 자동 조정). 트래킹 이벤트 `site_start`, `site_export`.
 - 템플릿 문구·브랜드명은 모두 가상, 실제 서비스(피그마 등) 템플릿 복제 아님.
+- **AI에게 넘기기**(내보내기 메뉴, `aiModal`/`aiPrompt`): 누가 어떤 AI에 붙여도 같은 결과가 나오게 만든 '제작 전달서'(마크다운). 구성: 이 문서 우선 선언 → 할 일(대상: HTML 한 파일 / Next.js+Tailwind / React+Vite / 워드프레스) → 고정 규칙 7개(문구·섹션 수·토큰·반응형 기준 등) → 고정 파일 구조(섹션별 `01-Header.tsx` 식 이름, `CN` 맵) → 디자인 토큰 CSS → 섹션 목록 → 사진 파일 → 기준 HTML(기본 포함, 업로드 사진 data URL은 `image-N.jpg`로 치환) → 자가 점검표. 복사 / .md 저장 / 사진 저장(JSZip). 트래킹 `site_export` f=`ai_<대상>`.

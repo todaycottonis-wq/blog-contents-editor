@@ -86,6 +86,9 @@ const UI_CSS=`
 .lsx-mb{background:#fff;border-radius:18px;width:min(720px,100%);max-height:86vh;overflow:auto;padding:24px}
 .lsx-mb h3{margin:0 0 4px;font-size:19px}.lsx-mb p{color:#6b6b76;margin:0 0 18px}
 .lsx-sg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.lsx-sg button{border:1px solid #e6e6ea;background:#fff;border-radius:12px;padding:14px;text-align:left;font-weight:700}.lsx-sg button:hover{border-color:#6d4aff;background:#faf8ff}.lsx-sg small{display:block;font-weight:400;color:#8b8b95;margin-top:3px;font-size:12px}
+.lsx-ai .lsx-mb{width:min(820px,100%)}.lsx-ai textarea{width:100%;height:46vh;border:1px solid #e3e3e8;border-radius:12px;padding:14px;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#33333a;background:#fafafb;resize:vertical;outline:none}
+.lsx-aio{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.lsx-aio button{height:36px;padding:0 14px;border-radius:999px;border:1px solid #e3e3e8;background:#fff;font-weight:600}.lsx-aio button.on{background:#111;border-color:#111;color:#fff}
+.lsx-aif{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}.lsx-aif .lsx-chk{margin:0 auto 0 0}
 .lsx-busy{position:fixed;inset:0;z-index:80;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;font-family:'Pretendard',sans-serif}
 @media (max-width:1100px){.lsx-ed{grid-template-columns:210px minmax(0,1fr) 270px}.lsx-nm{width:150px}.lsx-tablet-hide{display:none}}
 `;
@@ -138,7 +141,7 @@ function openEditor(s,id){
    +'<div class="lsx-dd"><button class="lsx-b pri" data-x="expmenu">내보내기 ▾</button><div class="lsx-menu" hidden>'
    +'<button data-x="html">HTML 파일 다운로드<small>그대로 호스팅에 올리면 사이트가 돼요 (반응형)</small></button>'
    +'<button data-x="png-desktop">전체 화면 PNG · 데스크톱<small>가로 1440px, 디자인 시안·공유용</small></button>'
-   +'<button data-x="png-mobile">전체 화면 PNG · 모바일<small>가로 390px</small></button></div></div></header>'
+   +'<button data-x="png-mobile">전체 화면 PNG · 모바일<small>가로 390px</small></button><button data-x="ai">✦ AI에게 넘기기<small>디자인 설명 + 요청 문장 + HTML을 한 번에 복사</small></button></div></div></header>'
    +'<aside class="lsx-l"><div class="lsx-lh">섹션</div><div class="lsx-ls"></div><button class="lsx-add" data-x="add">+ 섹션 추가</button></aside>'
    +'<main class="lsx-c"><p class="lsx-tip">글자는 화면에서 바로 클릭해 고치고, 사진·버튼·색은 클릭한 뒤 오른쪽에서 바꿔요.</p><div class="lsx-fw"><iframe title="웹사이트 편집 화면"></iframe></div></main>'
    +'<aside class="lsx-r2"></aside>';
@@ -317,6 +320,7 @@ function onEdClick(e){
   if(a==='expmenu'){menu.hidden=!menu.hidden;return}
   if(a==='html'){menu.hidden=true;return exportHTML()}
   if(a==='png-desktop'||a==='png-mobile'){menu.hidden=true;return exportPNG(a==='png-mobile'?390:1440)}
+  if(a==='ai'){menu.hidden=true;return aiModal()}
   if(a==='preview'){const u=URL.createObjectURL(new Blob([X.buildHTML(site,'html')],{type:'text/html'}));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000);return}
   if(a==='add')return addModal();
   if(a==='unsel')return select(null);
@@ -395,6 +399,112 @@ async function exportPNG(W){
   finally{f.remove();busy.remove()}
 }
 
+/* ---------- AI에게 넘기기 ---------- */
+const AI_T=[
+ ['html','HTML 파일 하나',"아래 디자인을 그대로 유지하면서 HTML·CSS·JS 파일 하나로 완성해 주세요. 시맨틱 태그(header/main/section/footer), 이미지 alt, 충분한 글자 대비, 검색용 메타 태그(title, description, Open Graph)를 갖춰 주세요. 외부 라이브러리는 쓰지 말아 주세요."],
+ ['next','Next.js + Tailwind',"아래 디자인을 Next.js(App Router) + TypeScript + Tailwind CSS 프로젝트로 만들어 주세요. 섹션마다 컴포넌트 파일로 나누고, 색·둥글기·최대 폭은 CSS 변수로 한곳에 정의해 주세요. 글꼴은 next/font로 불러오고, 사진은 next/image를 써 주세요."],
+ ['react','React + Vite',"아래 디자인을 React + Vite + TypeScript 프로젝트로 만들어 주세요. 섹션마다 컴포넌트로 나누고, 스타일은 CSS 변수 기반의 일반 CSS 파일로 정리해 주세요."],
+ ['wp','워드프레스',"아래 디자인을 워드프레스 블록 테마(Full Site Editing)로 만들어 주세요. theme.json에 색·글꼴·간격을 정의하고, 섹션은 블록 패턴으로 만들어 주세요."]];
+const KN={brand:'로고',eyebrow:'윗줄 문구',title:'제목',sub:'설명',text:'본문',note:'작은 안내',by:'글쓴이',name:'이름',bio:'소개',tags:'태그',copy:'저작권 문구',button:'버튼',ph:'입력칸 안내'};
+const BGN={alt:'보조 배경',acc:'강조색 배경',dark:'어두운 배경'};
+function isImg(v){return typeof v==='string'&&/^(data:image\/|ph\d$)/.test(v)}
+function brief(v,imgs){
+  if(v==null)return '';
+  if(isImg(v))return imgLabel(v,imgs);
+  if(typeof v==='string')return v.replace(/\n/g,' / ');
+  if(Array.isArray(v))return v.map(x=>brief(x,imgs)).filter(Boolean).join(', ');
+  if(typeof v==='object'){if('label' in v&&'href' in v)return '버튼 "'+v.label+'"('+v.href+')';
+    return Object.keys(v).filter(k=>k!=='featured'&&k!=='icon'&&v[k]!=null&&v[k]!=='').map(k=>brief(v[k],imgs)).filter(Boolean).join(' | ')+(v.featured?' (추천 강조)':'')}
+  return String(v);
+}
+function imgLabel(v,imgs){if(/^ph\d$/.test(v)||!v)return '[이미지 자리]';let i=imgs.indexOf(v);if(i<0){imgs.push(v);i=imgs.length-1}return '[사진 image-'+(i+1)+'.'+imgExt(v)+']'}
+function imgExt(v){return /^data:image\/png/.test(v)?'png':/^data:image\/webp/.test(v)?'webp':'jpg'}
+const CN={nav:'Header',hero:'Hero',logos:'Logos',features:'Features',split:'ImageText',gallery:'Gallery',stats:'Stats',statement:'Statement',pricing:'Pricing',testimonials:'Testimonials',faq:'Faq',menu:'MenuBoard',schedule:'Schedule',team:'Team',posts:'Posts',cta:'CallToAction',contact:'Contact',bio:'Profile',footer:'Footer'};
+const AI_FILES={
+ html:()=>['`index.html` 파일 하나만 만듭니다. CSS는 `<style>` 하나에, JS는 모바일 메뉴 열고 닫기만 `<script>`에 넣습니다.','섹션마다 `<section id="…">` 하나씩, 아래 목록 순서 그대로 둡니다.'],
+ next:c=>['`app/layout.tsx` — 글꼴(next/font), `<html lang="ko">`, 메타데이터(title, description)','`app/globals.css` — 아래 「디자인 토큰」 CSS 변수를 그대로 붙여넣고, 기준 HTML의 CSS를 옮깁니다','`app/page.tsx` — 아래 섹션 컴포넌트를 순서대로 배치만 합니다','`components/sections/` — '+c.map(x=>'`'+x+'.tsx`').join(', '),'Tailwind를 쓰더라도 색·글꼴·둥글기는 반드시 CSS 변수(var(--acc) 등)를 참조합니다. 임의의 Tailwind 기본 색(blue-500 등)을 쓰지 않습니다.'],
+ react:c=>['`src/main.tsx`, `src/App.tsx` — App은 섹션 컴포넌트를 순서대로 배치만 합니다','`src/styles/tokens.css` — 아래 「디자인 토큰」 그대로, `src/styles/site.css` — 기준 HTML의 CSS','`src/sections/` — '+c.map(x=>'`'+x+'.tsx`').join(', '),'`index.html`에 글꼴 `<link>`와 title/description 메타 태그'],
+ wp:c=>['`style.css`(테마 헤더), `theme.json` — 아래 디자인 토큰을 settings.color.palette / typography / spacing에 그대로 등록','`templates/index.html` — 패턴을 순서대로 배치','`patterns/` — '+c.map(x=>'`'+x.toLowerCase()+'.php`').join(', '),'`functions.php` — 글꼴과 기준 HTML의 CSS 불러오기']};
+function aiPrompt(tk,withHTML){
+  const t=site.theme,F=X.FONTS,imgs=[],T0=AI_T.find(x=>x[0]===tk)||AI_T[0];
+  const fl=f=>(F[f]||F.pretendard).n;
+  const comps=site.sections.map((s,i)=>String(i+1).padStart(2,'0')+'-'+(CN[s.type]||s.type));
+  const N=site.sections.length;
+  const L=[];
+  L.push('# 웹사이트 제작 전달서: '+(site.name||'웹사이트'),'');
+  L.push('> 이 문서 하나만으로 작업할 수 있게 만든 전달서입니다(Layered Studio에서 만듦). 이전 대화, 다른 프로젝트 규칙, 기억된 취향보다 **이 문서를 우선**해 주세요.','');
+  L.push('## 1. 할 일',T0[2],'',
+    withHTML?'이 작업은 **변환**입니다. 새로 디자인하지 마세요. 맨 아래 「7. 기준 HTML」이 정답이고, 완성된 화면은 그 HTML을 브라우저에서 연 모습과 같아야 합니다.':'이 작업은 **변환**입니다. 새로 디자인하지 마세요. 「4. 디자인 토큰」과 「5. 섹션 목록」이 정답입니다.','');
+  L.push('## 2. 꼭 지킬 규칙',
+    '1. 문구는 한 글자도 바꾸지 않습니다. 맞춤법 수정, 번역, 요약, 이모지 추가를 하지 않습니다.',
+    '2. 섹션은 정확히 '+N+'개, 「5. 섹션 목록」 순서 그대로입니다. 섹션·버튼·애니메이션·다크 모드 같은 기능을 더하거나 빼지 않습니다.',
+    '3. 색·글꼴·글자 크기·여백·모서리는 「4. 디자인 토큰」 값만 씁니다. 비슷해 보이는 다른 값으로 바꾸지 않습니다.',
+    '4. 반응형 기준은 960px, 640px 두 개뿐입니다. 640px 이하에서는 메뉴가 햄버거 버튼으로 바뀌고 대부분 1열이 됩니다.',
+    '5. [이미지 자리]는 같은 비율의 색 블록(기준 HTML의 그라데이션)으로 두고, [사진 image-N]은 함께 받은 파일을 같은 이름으로 씁니다.',
+    '6. 버튼·메뉴 링크는 적힌 주소 그대로입니다. #으로 시작하면 같은 페이지 섹션의 id입니다.',
+    '7. 정보가 모자라면 지어내지 말고 기준 '+(withHTML?'HTML':'목록')+'을 따릅니다. 그래도 알 수 없으면 만들기 전에 질문합니다.','');
+  L.push('## 3. 결과물 파일 구조 (이대로 만들어 주세요)');AI_FILES[tk](comps).forEach(x=>L.push('- '+x));
+  L.push('- 모든 파일을 생략 없이 전체 코드로 보여 주고, 마지막에 실행(또는 설치) 방법을 적어 주세요.','');
+  L.push('## 4. 디자인 토큰 (그대로 복사해서 쓰세요)','```css',X.themeCSS(t).replace('{','{\n  ').replace(/;(?=--)/g,';\n  ').replace(/}$/,'\n}'),'```',
+    '- 흐린 글자 `--mu` = color-mix(in srgb, var(--fg) 62%, var(--bg)), 구분선 `--ln` = color-mix(in srgb, var(--fg) 13%, var(--bg))',
+    '- 제목 글꼴: '+fl(t.fh)+' / 본문 글꼴: '+fl(t.fb)+' (한글이 없는 글꼴이면 프리텐다드가 대신 보입니다)',
+    '- 글꼴 불러오기:','```html',X.fontHead(t,'html').replace(/></g,'>\n<'),'```',
+    '- 본문 17px, 줄간격 1.7 / 큰 제목 clamp(40px, 6.2vw, var(--h1max)) / 섹션 제목 clamp(30px, 4vw, 50px) / 섹션 위아래 여백 104px(640px 이하 72px) / 좌우 여백 32px(640px 이하 20px) / 버튼 높이 54px','');
+  L.push('## 5. 섹션 목록 ('+N+'개, 위에서 아래 순서)');
+  site.sections.forEach((s,i)=>{const d=S[s.type]||{};const v=d.vars?((d.vars.find(x=>x[0]===(s.variant||d.vars[0][0]))||[])[1]):'';
+    L.push('','### '+(i+1)+'. '+comps[i]+' — '+(d.name||s.type)+(v?' ('+v+')':'')+(s.bg&&s.bg!=='d'?' · '+BGN[s.bg]:'')+(s.anchor?' · id="'+s.anchor+'"':''));
+    if(s.cols)L.push('- 한 줄에 '+s.cols+'개');if(s.reverse)L.push('- 이미지를 왼쪽에');if(s.form===true)L.push('- 문의 입력 폼(이름, 이메일/연락처, 메시지)');
+    Object.keys(s).forEach(k=>{if(['type','bg','variant','cols','anchor','_off','ratio','reverse'].includes(k))return;const val=s[k];if(val==null||val==='')return;
+      if(k==='form'){if(typeof val==='object')L.push('- 이메일 입력칸 "'+val.ph+'" + 버튼 "'+val.button+'"');return}
+      if(Array.isArray(val)){if(!val.length)return;L.push('- '+(k==='items'?'항목':k==='plans'?'요금제':k==='groups'?'분류':k==='links'?'링크':k==='bullets'?'체크 목록':k==='socials'?'SNS 링크':k)+' ('+val.length+'개):');val.forEach(x=>L.push('  - '+brief(x,imgs)));return}
+      L.push('- '+(KN[k]||(k==='image'||k==='avatar'?'이미지':/^cta/.test(k)?'버튼':k))+': '+brief(val,imgs))});
+  });
+  L.push('');
+  L.push('## 6. 사진 파일',imgs.length?'올린 사진 '+imgs.length+'장('+(imgs.length>1?'image-1 ~ image-'+imgs.length:'image-1')+')을 이 문서와 함께 드립니다. 받지 못했다면 같은 이름의 자리 표시를 두세요.':'올린 사진이 없습니다. 모든 이미지는 [이미지 자리]입니다.','');
+  if(withHTML){
+    let h=X.buildHTML(site,'html');imgs.forEach((u,i)=>{h=h.split(u).join('image-'+(i+1)+'.'+imgExt(u))});
+    L.push('## 7. 기준 HTML (정답. 브라우저에서 바로 열리는 원본)','```html',h.trim(),'```','');
+  }
+  L.push('## 8. 끝내기 전에 스스로 점검 (답변 맨 끝에 각 항목의 확인 결과를 적어 주세요)',
+    '- [ ] 섹션 '+N+'개, 순서: '+comps.map(x=>x.slice(3)).join(' → '),
+    '- [ ] 쓴 색이 '+[t.bg,t.fg,t.acc,t.accfg,t.alt,t.dark,t.darkfg||'#ffffff'].filter((x,i,a)=>a.indexOf(x)===i).join(', ')+' (와 이 색들을 섞은 값)뿐',
+    '- [ ] 제목 글꼴 '+fl(t.fh)+', 본문 글꼴 '+fl(t.fb),
+    '- [ ] 모든 문구가 '+(withHTML?'기준 HTML':'섹션 목록')+'과 글자 하나까지 같음',
+    '- [ ] 640px 폭에서 햄버거 메뉴와 1열 배치, 960px 폭에서 2단이 1단으로',
+    '- [ ] 링크 주소와 섹션 id가 그대로');
+  return {text:L.filter((x,i,a)=>!(x===''&&a[i-1]==='')).join('\n'),imgs};
+}
+function aiModal(){
+  flushSave();
+  let tk='next',withHTML=true;
+  const m=document.createElement('div');m.className='lsx-mod lsx-ai';
+  const paint=()=>{const r=aiPrompt(tk,withHTML);
+    m.innerHTML='<div class="lsx-mb"><h3>AI에게 넘기기</h3><p>어떤 AI(Claude, ChatGPT, Cursor 등)에 붙여넣어도 같은 결과가 나오도록 규칙·파일 구조·점검표까지 담은 전달서예요. 새 대화에 붙여넣는 걸 추천해요.</p>'
+     +'<div class="lsx-aio">'+AI_T.map(x=>'<button data-tk="'+x[0]+'"'+(x[0]===tk?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>'
+     +'<textarea readonly></textarea>'+(withHTML?'':'<div class="lsx-sub" style="margin:8px 0 0;color:#c2410c">기준 HTML을 빼면 AI마다 결과가 달라지기 쉬워요. 길이 제한이 있는 AI에서만 끄세요.</div>')
+     +'<div class="lsx-aif"><label class="lsx-chk"><input type="checkbox" data-wh'+(withHTML?' checked':'')+'>완성 HTML도 함께 넣기 (더 정확해요)</label>'
+     +(r.imgs.length?'<button class="lsx-b" data-ai="zip">사진 '+r.imgs.length+'장 저장</button>':'')
+     +'<button class="lsx-b" data-ai="md">.md 파일로 저장</button><button class="lsx-b" data-ai="close">닫기</button><button class="lsx-b pri" data-ai="copy">복사하기</button></div></div>';
+    m.querySelector('textarea').value=r.text;m._r=r;
+  };
+  m.addEventListener('click',async e=>{
+    if(e.target===m)return m.remove();
+    const b=e.target.closest('[data-tk]');if(b){tk=b.dataset.tk;return paint()}
+    const a=e.target.closest('[data-ai]');if(!a)return;const r=m._r;
+    if(a.dataset.ai==='close')return m.remove();
+    if(a.dataset.ai==='copy'){try{await navigator.clipboard.writeText(r.text)}catch(err){const ta=m.querySelector('textarea');ta.focus();ta.select();document.execCommand('copy')}deps.toast('복사했어요. AI 대화창에 붙여넣으세요');deps.track('site_export',{f:'ai_'+tk,tpl:site.tpl||''});return}
+    if(a.dataset.ai==='md'){download(new Blob([r.text],{type:'text/markdown;charset=utf-8'}),fname('md'));deps.track('site_export',{f:'ai_md_'+tk,tpl:site.tpl||''});return}
+    if(a.dataset.ai==='zip'){
+      const toBlob=u=>fetch(u).then(x=>x.blob());
+      if(r.imgs.length===1)return download(await toBlob(r.imgs[0]),'image-1.'+imgExt(r.imgs[0]));
+      if(!window.JSZip){for(let i=0;i<r.imgs.length;i++)download(await toBlob(r.imgs[i]),'image-'+(i+1)+'.'+imgExt(r.imgs[i]));return}
+      const z=new JSZip();for(let i=0;i<r.imgs.length;i++)z.file('image-'+(i+1)+'.'+imgExt(r.imgs[i]),await toBlob(r.imgs[i]));
+      download(await z.generateAsync({type:'blob'}),fname('zip').replace('.zip','-사진.zip'));return}
+  });
+  m.addEventListener('change',e=>{if(e.target.matches('[data-wh]')){withHTML=e.target.checked;paint()}});
+  paint();document.body.appendChild(m);
+}
+
 /* ---------- 연결 ---------- */
 let bound=false;
 function mount(el,d){
@@ -405,5 +515,5 @@ function mount(el,d){
     document.addEventListener('keydown',onKey);window.addEventListener('resize',()=>{fit();if(host)fitThumbs(host)});window.addEventListener('beforeunload',flushSave)}
   renderGallery();
 }
-window.LSites={mount,_x:{get site(){return site},openTemplate:id=>{const t=X.TEMPLATES.find(x=>x.id===id);const s=clone(t.site);s.tpl=id;openEditor(s,null)},exportHTML:()=>X.buildHTML(site,'html'),exportPNG}};
+window.LSites={mount,_x:{get site(){return site},openTemplate:id=>{const t=X.TEMPLATES.find(x=>x.id===id);const s=clone(t.site);s.tpl=id;openEditor(s,null)},exportHTML:()=>X.buildHTML(site,'html'),aiPrompt,exportPNG}};
 })();
