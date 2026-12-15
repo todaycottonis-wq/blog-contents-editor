@@ -167,6 +167,24 @@ S.contact={name:'연락처 · 오시는 길',
 S.bio={name:'프로필 · 링크 모음',
   opts:[['tags','작은 태그','디자이너 · 서울']],
   r:p=>'<div class="bio">'+IMG('avatar',p.avatar,'bav','1/1')+E('name',p.name,'h1','bnm',1)+(p.tags!=null?E('tags',p.tags,'p','mu',1):'')+E('bio',p.bio,'p','bbi')+'<div class="bls">'+p.links.map((l,i)=>B('links.'+i,l,i===0?'p':'s')).join('')+'</div>'+(p.socials&&p.socials.length?'<div class="bso">'+p.socials.map((s,i)=>'<a href="'+esc(safeHref(s.href))+'"'+(ED?' data-e="socials.'+i+'.label" data-sl data-link="socials.'+i+'"':'')+'>'+esc(s.label)+'</a>').join('')+'</div>':'')+'</div>'};
+S.waitlist={name:'사전 신청 · 카운트다운',
+  vars:[['email','이메일 받기'],['countdown','카운트다운']],
+  opts:[['eyebrow','윗줄 문구','출시 예정'],['sub','설명 글','설명을 적어주세요.'],['proof','신청 인원 문구','이미 1,240명이 신청했어요']],
+  r:p=>{const v=p.variant||'email',f=p.form||{ph:'이메일',button:'신청'};
+    const form='<form class="sub"><input type="email" placeholder="'+esc(f.ph)+'"'+(ED?' readonly tabindex="-1"':'')+'><button class="btn btn-p" type="submit"'+(ED?' data-e="form.button" data-sl':'')+'>'+esc(f.button)+'</button></form>';
+    if(v==='countdown')return '<div class="wrap wl-cd"><div class="wl-t">'+(p.eyebrow!=null?E('eyebrow',p.eyebrow,'p','eb',1):'')+E('title',p.title,'h2','h2')+form+'</div><div class="cds">'+(p.items||[]).map((it,i)=>'<div class="cd"><strong>'+(ED?'<span data-e="items.'+i+'.num" data-sl>'+esc(it.num)+'</span>':esc(it.num))+'</strong>'+E('items.'+i+'.label',it.label,'span','mu',1)+'</div>').join('')+'</div></div>';
+    return '<div class="wrap wl-em">'+(p.eyebrow!=null?E('eyebrow',p.eyebrow,'p','pill pdot',1):'')+E('title',p.title,'h1','h1')+(p.sub!=null?E('sub',p.sub,'p','lead'):'')+form+(p.proof!=null?'<div class="prf"><span class="pav"><i></i><i></i><i></i></span>'+E('proof',p.proof,'span','mu',1)+'</div>':'')+'</div>'}};
+S.products={name:'제품 목록',cols:[2,3,4],
+  opts:[['eyebrow','윗줄 문구','제품'],['cta1','오른쪽 버튼',{label:'전체 보기',href:'#'}]],
+  r:p=>'<div class="wrap"><div class="hd pr-h"><div>'+(p.eyebrow!=null?E('eyebrow',p.eyebrow,'p','eb',1):'')+E('title',p.title,'h2','h2')+'</div>'+B('cta1',p.cta1,'s')+'</div><div class="prs cols'+(p.cols||4)+'">'+(p.items||[]).map((it,i)=>'<div class="pri">'+IMG('items.'+i+'.image',it.image,'',p.ratio||'4/5')+E('items.'+i+'.name',it.name,'strong','prn',1)+E('items.'+i+'.desc',it.desc,'span','mu',1)+E('items.'+i+'.price',it.price,'b','prp',1)+'</div>').join('')+'</div></div>'};
+S.marquee={name:'흐르는 띠',
+  r:p=>{const set=(ed)=>(p.items||[]).map((t,i)=>(ed?E('items.'+i,t,'span','mq-i',1):'<span class="mq-i">'+esc(t)+'</span>')+'<span class="mq-s" aria-hidden="true">✦</span>').join('');
+    return '<div class="mq'+(ED?' mq-ed':'')+'"><div class="mq-tr">'+set(true)+(ED?'':set(false)+set(false)+set(false))+'</div></div>'}};
+S.location={name:'오시는 길 · 영업시간',
+  opts:[['eyebrow','윗줄 문구','오시는 길'],['cta1','주 버튼',{label:'지도 앱으로 보기',href:'#'}],['cta2','보조 버튼',{label:'전화 걸기',href:'tel:'}]],toggles:[['reverse','지도를 오른쪽에']],
+  r:p=>'<div class="wrap g2 lc'+(p.reverse?' rev':'')+'">'+IMG('image',p.image,'lc-im','4/3')+'<div class="lc-t">'+(p.eyebrow!=null?E('eyebrow',p.eyebrow,'p','eb',1):'')+E('title',p.title,'h2','h2')+'<dl class="rows">'+(p.rows||[]).map((r,i)=>'<div class="rw">'+E('rows.'+i+'.label',r.label,'dt','mu',1)+E('rows.'+i+'.value',r.value,'dd','',1)+'</div>').join('')+'</dl>'+btns(p)+'</div></div>'};
+S.links={name:'링크 버튼 모음',
+  r:p=>'<div class="wrap lk-w">'+(p.title!=null?'<div class="hd c">'+E('title',p.title,'h2','h2')+'</div>':'')+'<div class="lks">'+(p.items||[]).map((l,i)=>'<a class="lk'+(i===0?' lk-p':'')+'" href="'+esc(safeHref(l.href))+'"'+(ED?' data-e="items.'+i+'.label" data-sl data-link="items.'+i+'"':'')+'>'+esc(l.label)+'</a>').join('')+'</div></div>'};
 S.footer={name:'하단 정보',
   r:p=>'<div class="wrap ft"><div class="ft-l">'+E('brand',p.brand,'strong','logo',1)+E('text',p.text,'p','mu')+'</div><nav class="ft-n">'+p.links.map((l,i)=>'<a href="'+esc(safeHref(l.href))+'"'+(ED?' data-e="links.'+i+'.label" data-sl data-link="links.'+i+'"':'')+'>'+esc(l.label)+'</a>').join('')+'</nav>'+E('copy',p.copy,'p','mu cp',1)+'</div>'};
 
@@ -190,10 +208,38 @@ const DEF={
   cta:{variant:'box',title:'지금 바로 시작해 보세요',sub:'한 줄 설명을 적어주세요.',cta1:{label:'시작하기',href:'#'}},
   contact:{title:'문의하기',text:'편하게 연락 주세요.',items:[{label:'이메일',value:'hello@example.com'},{label:'전화',value:'02-000-0000'}],form:true,button:'보내기'},
   bio:{avatar:'ph1',name:'이름',bio:'나를 소개하는 한두 줄',links:[{label:'링크 하나',href:'#'},{label:'링크 둘',href:'#'}],socials:[]},
+  waitlist:{variant:'email',eyebrow:'출시 예정 · 2027년 3월',title:'곧 만나요.\n먼저 신청하면 30% 할인',sub:'출시 소식과 얼리버드 혜택을 가장 먼저 보내드려요. 스팸은 보내지 않아요.',form:{ph:'이메일 주소를 입력하세요',button:'사전 신청'},proof:'이미 1,240명이 신청했어요',items:[{num:'42',label:'일'},{num:'08',label:'시간'},{num:'31',label:'분'},{num:'17',label:'초'}]},
+  products:{cols:4,eyebrow:'제품',title:'이번 시즌 라인업',cta1:{label:'전체 보기',href:'#'},items:[{image:'ph1',name:'제품 이름',desc:'짧은 설명 · 용량',price:'3,500원'},{image:'ph2',name:'제품 이름',desc:'짧은 설명 · 용량',price:'4,200원'},{image:'ph3',name:'제품 이름',desc:'짧은 설명 · 용량',price:'3,800원'},{image:'ph4',name:'제품 이름',desc:'짧은 설명 · 용량',price:'12,000원'}]},
+  marquee:{items:['첫 번째 문구','두 번째 문구','세 번째 문구','네 번째 문구']},
+  location:{image:'ph5',eyebrow:'오시는 길',title:'가까운 역에서\n걸어서 4분',rows:[{label:'주소',value:'서울 성동구 성수이로 00, 2층'},{label:'평일',value:'09:00 – 21:00'},{label:'주말',value:'10:00 – 20:00'},{label:'휴무',value:'매주 월요일'}],cta1:{label:'지도 앱으로 보기',href:'#'},cta2:{label:'전화 걸기',href:'tel:'}},
+  links:{items:[{label:'가장 먼저 보여줄 링크',href:'#'},{label:'두 번째 링크',href:'#'},{label:'세 번째 링크',href:'#'},{label:'네 번째 링크',href:'#'}]},
   footer:{brand:'브랜드',text:'한 줄 소개',links:[{label:'이용약관',href:'#'},{label:'개인정보처리방침',href:'#'}],copy:'© 2026 브랜드'},
 };
 
 /* ---------- 공통 사이트 CSS ---------- */
+const CSSX=`
+.pdot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);display:inline-block}
+.wl-em{text-align:center;max-width:860px}.wl-em .pill{background:var(--bg);border:1px solid var(--ln);color:var(--fg);font-weight:500}
+.wl-em .sub{margin:36px auto 0}.prf{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:28px;font-size:14px}
+.pav{display:inline-flex}.pav i{width:24px;height:24px;border-radius:50%;background:var(--ln);border:2px solid var(--bg);margin-left:-8px}.pav i:first-child{margin-left:0}
+.sub{background:var(--pg,var(--bg));border:1px solid var(--ln);border-radius:var(--rb);padding:6px}
+.sub input{border:0;background:transparent;height:46px;padding:0 16px}.sub input:focus{border-color:transparent}.sub .btn{height:46px}
+.wl-cd{display:grid;grid-template-columns:1fr auto;gap:48px;align-items:center}.wl-t .sub{margin-top:28px;max-width:480px}
+.cds{display:flex;gap:14px}.cd{width:112px;padding:26px 0 22px;border-radius:var(--r);background:var(--pg,var(--bg));display:flex;flex-direction:column;align-items:center;gap:6px}.cd strong{font-family:var(--fh);font-size:52px;font-weight:var(--hw);letter-spacing:-.04em;line-height:1}.cd .mu{font-size:14px}
+.pr-h{max-width:none;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:48px}.pr-h .h2{margin:0}
+.prs{display:grid;gap:24px}.prs.cols2{grid-template-columns:repeat(2,minmax(0,1fr))}.prs.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}.prs.cols4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pri{display:flex;flex-direction:column;gap:4px}.pri .im{border-radius:var(--r);margin-bottom:10px}.prn{font-size:16px;font-weight:600}.pri .mu{font-size:14px}.prp{font-size:16px;margin-top:2px}
+.mq{background:var(--acc);color:var(--accfg);overflow:hidden;padding:22px 0;white-space:nowrap}.mq-tr{display:inline-flex;align-items:center;gap:36px;animation:mqs 40s linear infinite;padding-right:36px}
+.mq-ed .mq-tr{animation:none}.mq-i{font-size:18px;font-weight:600}.mq-s{font-size:16px}
+@keyframes mqs{to{transform:translateX(-25%)}}@media(prefers-reduced-motion:reduce){.mq-tr{animation:none}}
+.lc{align-items:center;gap:64px}.lc .lc-im{border-radius:var(--r)}.lc.rev .lc-im{order:2}.lc-t .h2{margin-bottom:28px}
+.rows{margin:0 0 32px;border-top:0}.rw{display:grid;grid-template-columns:84px 1fr;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--ln)}.rw:first-child{padding-top:4px}.rw dt,.rw dd{margin:0}.rw dt{font-size:14px}
+.lk-w{max-width:560px}.lks{display:flex;flex-direction:column;gap:14px}
+.lk{display:flex;align-items:center;justify-content:center;height:62px;border-radius:var(--rb);border:1px solid var(--ln);background:var(--bg);color:var(--fg);font-weight:600;font-size:16px;text-decoration:none;transition:transform .15s}.lk:hover{transform:translateY(-1px)}
+.lk-p{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+@media(max-width:960px){.prs.cols4,.prs.cols3{grid-template-columns:repeat(2,minmax(0,1fr))}.lc{gap:36px}.wl-cd{grid-template-columns:1fr;gap:32px}}
+@media(max-width:640px){.pr-h{flex-direction:column;align-items:flex-start}.prs{gap:16px}.cds{gap:8px}.cd{width:auto;flex:1;padding:18px 0 14px}.cd strong{font-size:34px}.rw{grid-template-columns:64px 1fr}.mq-i{font-size:16px}.lk{height:56px}}
+`;
 const CSS=`*,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--fb);font-size:17px;line-height:1.7;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
@@ -336,7 +382,7 @@ body,.sec{--mu:color-mix(in srgb,var(--fg) 62%,var(--bg));--ln:color-mix(in srgb
   .fs-list .fi>div{grid-template-columns:1fr;gap:6px}.tl li{grid-template-columns:1fr;gap:8px}
   .ctab{padding:40px 28px}.ft{grid-template-columns:1fr}.hd{margin-bottom:40px}.hf{min-height:600px}.phn{width:250px}
   .sub{flex-direction:column}.sub .btn{width:100%}.bts .btn{flex:1}.hm .h1{font-size:44px}
-}`;
+}`+CSSX;
 
 /* 피그마 'Theme' 변수 모드 3종 (Layered Studio 웹사이트 템플릿 초안과 같은 값)
    bg/fg/acc(accent)/accfg(on-accent)/alt(surface)/dark·darkfg(inverse-bg·fg)/fh·fb(font)/r(radius/card)/rb(radius/button)
@@ -347,7 +393,7 @@ const THEMES={
   night:{n:'Night',d:'검정 · 라임',t:{bg:'#0e0e10',fg:'#f4f4f2',acc:'#d7ff5a',accfg:'#0e0e10',alt:'#17171a',dark:'#f4f4f2',darkfg:'#0e0e10',fh:'pretendard',fb:'pretendard',hw:600,ht:-0.045,r:20,rb:12,pill:false,mw:1120,h1:56}}
 };
 function themeCSS(t){
-  return ':root{--bg:'+t.bg+';--fg:'+t.fg+';--acc:'+t.acc+';--accfg:'+t.accfg+';--alt:'+t.alt+';--dark:'+t.dark+';--darkfg:'+(t.darkfg||'#fff')+';--fh:'+fam(t.fh)+';--fb:'+fam(t.fb)+';--hw:'+(t.hw||700)+';--ht:'+(t.ht==null?-0.03:t.ht)+'em;--tt:'+(t.upper?'uppercase':'none')+';--r:'+(t.r==null?16:t.r)+'px;--rb:'+(t.rb!=null?t.rb+'px':t.pill?'999px':Math.min(t.r==null?16:t.r,18)+'px')+';--mw:'+(t.mw||1200)+'px;--h1max:'+(t.h1||80)+'px}';
+  return ':root{--pg:'+t.bg+';--bg:'+t.bg+';--fg:'+t.fg+';--acc:'+t.acc+';--accfg:'+t.accfg+';--alt:'+t.alt+';--dark:'+t.dark+';--darkfg:'+(t.darkfg||'#fff')+';--fh:'+fam(t.fh)+';--fb:'+fam(t.fb)+';--hw:'+(t.hw||700)+';--ht:'+(t.ht==null?-0.03:t.ht)+'em;--tt:'+(t.upper?'uppercase':'none')+';--r:'+(t.r==null?16:t.r)+'px;--rb:'+(t.rb!=null?t.rb+'px':t.pill?'999px':Math.min(t.r==null?16:t.r,18)+'px')+';--mw:'+(t.mw||1200)+'px;--h1max:'+(t.h1||80)+'px}';
 }
 const NAV_JS='<script>document.querySelectorAll(".nav-tg").forEach(function(b){b.addEventListener("click",function(){b.closest(".s-nav").classList.toggle("open")})});document.querySelectorAll(".s-nav .nl a").forEach(function(a){a.addEventListener("click",function(){a.closest(".s-nav").classList.remove("open")})});document.querySelectorAll("form").forEach(function(f){f.addEventListener("submit",function(e){e.preventDefault()})})<\/script>';
 

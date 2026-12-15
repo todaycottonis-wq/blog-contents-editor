@@ -343,7 +343,7 @@ function onEdClick(e){
 }
 function addModal(){
   const m=document.createElement('div');m.className='lsx-mod';
-  const DESC={nav:'로고와 메뉴',hero:'첫 화면 큰 제목',logos:'고객사·소개된 곳',features:'장점·기능 카드',split:'사진과 설명을 나란히',gallery:'사진·작업물 모음',stats:'숫자로 보는 성과',statement:'한 문장을 크게',pricing:'가격·티켓',testimonials:'고객 후기',faq:'질문과 답변',menu:'메뉴판·가격표',schedule:'시간표·커리큘럼·경력',team:'팀·연사 소개',posts:'블로그 글 카드',cta:'가입·구매 유도',contact:'연락처·지도·문의 폼',bio:'프로필 + 링크 버튼',footer:'맨 아래 정보'};
+  const DESC={nav:'로고와 메뉴',hero:'첫 화면 큰 제목',logos:'고객사·소개된 곳',features:'장점·기능 카드',split:'사진과 설명을 나란히',gallery:'사진·작업물 모음',stats:'숫자로 보는 성과',statement:'한 문장을 크게',pricing:'가격·티켓',testimonials:'고객 후기',faq:'질문과 답변',menu:'메뉴판·가격표',schedule:'시간표·커리큘럼·경력',team:'팀·연사 소개',posts:'블로그 글 카드',cta:'가입·구매 유도',contact:'연락처·지도·문의 폼',bio:'프로필 + 링크 버튼',waitlist:'이메일 사전 신청·카운트다운',products:'제품 카드 목록',marquee:'문구가 흐르는 띠',location:'지도 + 주소·영업시간',links:'링크 버튼 모음',footer:'맨 아래 정보'};
   m.innerHTML='<div class="lsx-mb"><h3>섹션 추가</h3><p>'+(sel?'선택한 섹션 아래에':'하단 정보 위에')+' 넣어요.</p><div class="lsx-sg">'+Object.keys(S).map(k=>'<button data-add="'+k+'">'+esc(S[k].name)+'<small>'+esc(DESC[k]||'')+'</small></button>').join('')+'</div></div>';
   m.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b){const ns=Object.assign({type:b.dataset.add},clone(DEF[b.dataset.add]));let at=sel?sel.s+1:site.sections.length;if(!sel){const f=site.sections.map(x=>x.type).lastIndexOf('footer');if(f>=0)at=f}site.sections.splice(at,0,ns);sel={s:at};m.remove();commit();setTimeout(()=>scrollToSec(at),120);return}if(e.target===m)m.remove()});
   document.body.appendChild(m);
@@ -421,7 +421,7 @@ function brief(v,imgs){
 }
 function imgLabel(v,imgs){if(/^ph\d$/.test(v)||!v)return '[이미지 자리]';let i=imgs.indexOf(v);if(i<0){imgs.push(v);i=imgs.length-1}return '[사진 image-'+(i+1)+'.'+imgExt(v)+']'}
 function imgExt(v){return /^data:image\/png/.test(v)?'png':/^data:image\/webp/.test(v)?'webp':'jpg'}
-const CN={nav:'Header',hero:'Hero',logos:'Logos',features:'Features',split:'ImageText',gallery:'Gallery',stats:'Stats',statement:'Statement',pricing:'Pricing',testimonials:'Testimonials',faq:'Faq',menu:'MenuBoard',schedule:'Schedule',team:'Team',posts:'Posts',cta:'CallToAction',contact:'Contact',bio:'Profile',footer:'Footer'};
+const CN={nav:'Header',hero:'Hero',logos:'Logos',features:'Features',split:'ImageText',gallery:'Gallery',stats:'Stats',statement:'Statement',pricing:'Pricing',testimonials:'Testimonials',faq:'Faq',menu:'MenuBoard',schedule:'Schedule',team:'Team',posts:'Posts',cta:'CallToAction',contact:'Contact',bio:'Profile',waitlist:'Waitlist',products:'Products',marquee:'Marquee',location:'Location',links:'Links',footer:'Footer'};
 const AI_FILES={
  html:()=>['`index.html` 파일 하나만 만듭니다. CSS는 `<style>` 하나에, JS는 모바일 메뉴 열고 닫기만 `<script>`에 넣습니다.','섹션마다 `<section id="…">` 하나씩, 아래 목록 순서 그대로 둡니다.'],
  next:c=>['`app/layout.tsx` — 글꼴(next/font), `<html lang="ko">`, 메타데이터(title, description)','`app/globals.css` — 아래 「디자인 토큰」 CSS 변수를 그대로 붙여넣고, 기준 HTML의 CSS를 옮깁니다','`app/page.tsx` — 아래 섹션 컴포넌트를 순서대로 배치만 합니다','`components/sections/` — '+c.map(x=>'`'+x+'.tsx`').join(', '),'Tailwind를 쓰더라도 색·글꼴·둥글기는 반드시 CSS 변수(var(--acc) 등)를 참조합니다. 임의의 Tailwind 기본 색(blue-500 등)을 쓰지 않습니다.'],
