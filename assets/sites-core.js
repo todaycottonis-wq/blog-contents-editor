@@ -98,15 +98,24 @@ const btns=(p)=>(p.cta1||p.cta2)?'<div class="bts">'+B('cta1',p.cta1,'p')+B('cta
 /* opts: 켜고 끌 수 있는 요소 [키, 이름, 기본값]  vars: 모양 선택  cols: 열 수 선택 */
 const S={};
 S.nav={name:'상단 메뉴',
-  opts:[['cta','오른쪽 버튼',{label:'시작하기',href:'#'}]],
-  r:p=>'<div class="wrap nav-in">'+E('brand',p.brand,'a','logo',1)+'<nav class="nl">'+p.links.map((l,i)=>'<a href="'+esc(safeHref(l.href))+'"'+(ED?' data-e="links.'+i+'.label" data-sl data-link="links.'+i+'"':'')+'>'+esc(l.label)+'</a>').join('')+'</nav><div class="nr">'+B('cta',p.cta,'p sm')+'<button class="nav-tg" type="button" aria-label="메뉴 열기"><i></i><i></i></button></div></div>'};
+  vars:[['default','로고 왼쪽'],['centered','로고 가운데'],['minimal','간단하게']],
+  opts:[['cta','오른쪽 버튼',{label:'시작하기',href:'#'}],['link','오른쪽 글자 링크',{label:'인스타그램',href:'#'}]],
+  vdef:{centered:{link:{label:'인스타그램',href:'#'}}},
+  r:p=>{const v=p.variant||'default',lk=(p.link&&v==='centered')?'<a class="nr-l" href="'+esc(safeHref(p.link.href))+'"'+(ED?' data-e="link.label" data-sl data-link="link"':'')+'>'+esc(p.link.label)+'</a>':'';
+    return '<div class="wrap nav-in nav-'+v+'">'+E('brand',p.brand,'a','logo',1)+'<nav class="nl">'+p.links.map((l,i)=>'<a href="'+esc(safeHref(l.href))+'"'+(ED?' data-e="links.'+i+'.label" data-sl data-link="links.'+i+'"':'')+'>'+esc(l.label)+'</a>').join('')+'</nav><div class="nr">'+lk+(v==='minimal'?'':B('cta',p.cta,v==='centered'?'s sm':'p sm'))+'<button class="nav-tg" type="button" aria-label="메뉴 열기"><i></i><i></i></button></div></div>'}};
 S.hero={name:'메인 소개',
-  vars:[['center','가운데 정렬'],['split','글 + 이미지'],['phone','글 + 휴대폰 화면'],['full','큰 배경 이미지'],['minimal','큰 글씨만']],
+  vars:[['center','가운데 정렬'],['split','글 + 이미지'],['phone','글 + 휴대폰 화면'],['app','앱 소개 (스토어 버튼)'],['full','큰 배경 이미지'],['minimal','큰 글씨만'],['editorial','에디토리얼 (큰 제목 + 사진 2장)'],['expressive','개성 있는 큰 글씨']],
+  vdef:{app:{badges:[{small:'Download on the',label:'App Store',href:'#'},{small:'GET IT ON',label:'Google Play',href:'#'}],note:'★ 4.8 · 앱스토어 교육 1위'},editorial:{image2:'ph2'},expressive:{aside:'(2019 — 2027)',scroll:'스크롤 ↓',star:true}},
+  toggles:[['star','큰 글씨 뒤에 별 모양 (개성 있는 큰 글씨)']],
   opts:[['eyebrow','윗줄 문구','NEW'],['sub','설명 글','설명을 적어주세요.'],['cta1','주 버튼',{label:'시작하기',href:'#'}],['cta2','보조 버튼',{label:'더 알아보기',href:'#'}],['note','작은 안내 문구','신용카드 없이 무료로 시작'],['image','이미지','ph1'],['form','이메일 입력칸',{ph:'이메일 주소',button:'구독하기'}]],
   r:p=>{
     const v=p.variant||'center';
     const form=p.form?'<form class="sub"><input type="email" placeholder="'+esc(p.form.ph)+'"'+(ED?' readonly tabindex="-1"':'')+'><button class="btn btn-p" type="submit"'+(ED?' data-e="form.button" data-sl':'')+'>'+esc(p.form.button)+'</button></form>':'';
     const txt=(p.eyebrow!=null?E('eyebrow',p.eyebrow,'p','pill',1):'')+E('title',p.title,'h1','h1')+(p.sub!=null?E('sub',p.sub,'p','lead'):'')+form+btns(p)+(p.note!=null?E('note',p.note,'p','note'):'');
+    if(v==='app'){const bd=(p.badges||[]).map((b,i)=>'<a class="stb" href="'+esc(safeHref(b.href))+'"'+(ED?' data-link="badges.'+i+'"':'')+'>'+E('badges.'+i+'.small',b.small,'small','',1)+E('badges.'+i+'.label',b.label,'strong','',1)+'</a>').join('');
+      return '<div class="wrap g2 hs"><div class="hs-t">'+(p.eyebrow!=null?E('eyebrow',p.eyebrow,'p','eb',1):'')+E('title',p.title,'h1','h1')+(p.sub!=null?E('sub',p.sub,'p','lead'):'')+(bd?'<div class="stbs">'+bd+'</div>':'')+(p.note!=null?E('note',p.note,'p','note'):'')+'</div><div class="phw"><div class="phn">'+IMG('image',p.image||'ph4','phs','9/19.5')+'</div></div></div>'}
+    if(v==='editorial')return '<div class="wrap hed">'+(p.eyebrow!=null?E('eyebrow',p.eyebrow,'p','mu hed-e',1):'')+E('title',p.title,'h1','h1 hed-t')+'<div class="hed-r"><div>'+(p.sub!=null?E('sub',p.sub,'p','mu hed-s'):'')+'</div>'+B('cta1',p.cta1,'s')+'</div><div class="hed-g">'+IMG('image',p.image||'ph1','','16/10')+IMG('image2',p.image2||'ph2','','4/5')+'</div></div>';
+    if(v==='expressive')return '<div class="wrap hex"><div class="hex-th">'+E('title',p.title,'h1','hex-t')+(p.star!==false?'<svg class="hex-st" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.9 6.8 5.2 11.1 12 12-6.8.9-11.1 5.2-12 12-.9-6.8-5.2-11.1-12-12 6.8-.9 11.1-5.2 12-12z"/></svg>':'')+'</div>'+'<div class="hex-b">'+(p.sub!=null?E('sub',p.sub,'p','hex-s'):'<span></span>')+(p.aside!=null?E('aside',p.aside,'span','mu',1):'<span></span>')+(p.scroll!=null?E('scroll',p.scroll,'span','mu',1):'<span></span>')+'</div></div>';
     if(v==='full')return '<div class="hf">'+IMG('image',p.image||'ph6','hf-bg')+'<div class="hf-sh"></div><div class="wrap hf-in">'+txt+'</div></div>';
     if(v==='split')return '<div class="wrap g2 hs"><div class="hs-t">'+txt+'</div>'+(p.image!=null?IMG('image',p.image,'hs-im','4/5'):'')+'</div>';
     if(v==='phone')return '<div class="wrap g2 hs"><div class="hs-t">'+txt+'</div><div class="phw"><div class="phn">'+IMG('image',p.image||'ph4','phs','9/19.5')+'</div></div></div>';
@@ -116,9 +125,11 @@ S.hero={name:'메인 소개',
 S.logos={name:'함께하는 곳 (로고)',
   r:p=>'<div class="wrap">'+E('title',p.title,'p','lg-t',1)+'<div class="lgs">'+p.items.map((t,i)=>E('items.'+i,t,'span','lgo',1)).join('')+'</div></div>'};
 S.features={name:'특징 목록',
-  vars:[['cards','카드'],['plain','아이콘 + 글'],['numbered','번호 매기기'],['list','가로 줄 목록']],cols:[2,3,4],
+  vars:[['cards','카드'],['bento','벤토 (큰 카드 + 작은 카드)'],['plain','아이콘 + 글'],['numbered','번호 매기기'],['list','가로 줄 목록']],cols:[2,3,4],
+  vdef:{bento:{image:'ph1'}},
   opts:[['eyebrow','윗줄 문구','FEATURES'],['sub','설명 글','설명을 적어주세요.']],
   r:p=>{const v=p.variant||'cards';
+    if(v==='bento'){const it=p.items||[];return '<div class="wrap">'+head(p,0)+'<div class="bn">'+it.map((x,i)=>'<div class="bn-c'+(i===0?' bn-big':'')+(i===it.length-1&&i>1?' bn-dk':'')+'">'+(x.num!=null&&i>0?E('items.'+i+'.num',x.num,'strong','bn-n',1):E('items.'+i+'.title',x.title,'h3','h3',1))+E('items.'+i+'.text',x.text,'p','mu')+(i===0?IMG('image',p.image||'ph1','bn-im','16/9'):'')+'</div>').join('')+'</div></div>'}
     return '<div class="wrap">'+head(p,v!=='list')+'<div class="fs fs-'+v+' cols'+(p.cols||3)+'">'+p.items.map((it,i)=>'<div class="fi">'+(v==='numbered'?'<span class="fn">'+String(i+1).padStart(2,'0')+'</span>':v==='list'?'':'<span class="fic"'+(ED?' data-icon="items.'+i+'.icon"':'')+'>'+icon(it.icon)+'</span>')+'<div>'+E('items.'+i+'.title',it.title,'h3','h3')+E('items.'+i+'.text',it.text,'p','mu')+'</div></div>').join('')+'</div></div>'}};
 S.split={name:'이미지 + 설명',
   opts:[['eyebrow','윗줄 문구','ABOUT'],['cta1','버튼',{label:'자세히 보기',href:'#'}]],toggles:[['reverse','이미지를 왼쪽에']],
@@ -138,8 +149,11 @@ S.pricing={name:'요금제',
   opts:[['eyebrow','윗줄 문구','PRICING'],['sub','설명 글','설명을 적어주세요.']],
   r:p=>'<div class="wrap">'+head(p,1)+'<div class="pr n'+p.plans.length+'">'+p.plans.map((pl,i)=>'<div class="pc'+(pl.featured?' pft':'')+'">'+(pl.featured?'<span class="pbd">추천</span>':'')+E('plans.'+i+'.name',pl.name,'h3','h3',1)+'<div class="pp">'+E('plans.'+i+'.price',pl.price,'strong','',1)+E('plans.'+i+'.period',pl.period,'span','mu',1)+'</div>'+E('plans.'+i+'.desc',pl.desc,'p','mu')+'<ul class="ck">'+pl.features.map((f,j)=>'<li>'+icon('check')+E('plans.'+i+'.features.'+j,f,'span','',1)+'</li>').join('')+'</ul>'+B('plans.'+i+'.cta',pl.cta,pl.featured?'p':'s')+'</div>').join('')+'</div></div>'};
 S.testimonials={name:'후기',
+  vars:[['cards','카드 여러 장'],['quote','큰 인용 한 장']],
   opts:[['eyebrow','윗줄 문구','REVIEWS']],
-  r:p=>'<div class="wrap">'+head(p,1)+'<div class="ts n'+Math.min(p.items.length,3)+'">'+p.items.map((it,i)=>'<figure class="tc"><div class="stars">'+icon('star','sti2').repeat(5)+'</div>'+E('items.'+i+'.quote',it.quote,'blockquote','')+'<figcaption><span class="av">'+esc((it.name||'?').trim().charAt(0))+'</span><span>'+E('items.'+i+'.name',it.name,'strong','',1)+E('items.'+i+'.role',it.role,'span','mu',1)+'</span></figcaption></figure>').join('')+'</div></div>'};
+  r:p=>{const v=p.variant||'cards';
+    if(v==='quote'){const it=(p.items||[])[0]||{};return '<div class="wrap tq">'+E('items.0.quote',it.quote,'blockquote','tq-q')+'<div class="tq-a"><span class="av">'+esc((it.name||'?').trim().charAt(0))+'</span><span>'+E('items.0.name',it.name,'strong','',1)+E('items.0.role',it.role,'span','mu',1)+'</span></div></div>'}
+    return '<div class="wrap">'+head(p,1)+'<div class="ts n'+Math.min(p.items.length,3)+'">'+p.items.map((it,i)=>'<figure class="tc"><div class="stars">'+icon('star','sti2').repeat(5)+'</div>'+E('items.'+i+'.quote',it.quote,'blockquote','')+'<figcaption><span class="av">'+esc((it.name||'?').trim().charAt(0))+'</span><span>'+E('items.'+i+'.name',it.name,'strong','',1)+E('items.'+i+'.role',it.role,'span','mu',1)+'</span></figcaption></figure>').join('')+'</div></div>'}};
 S.faq={name:'자주 묻는 질문',
   opts:[['sub','설명 글','더 궁금한 점은 언제든 문의해 주세요.']],
   r:p=>'<div class="wrap fq-w">'+head(p)+'<div class="fq">'+p.items.map((it,i)=>ED?'<div class="fqi open"><div class="fqq">'+E('items.'+i+'.q',it.q,'span','',1)+'<b>+</b></div>'+E('items.'+i+'.a',it.a,'p','mu')+'</div>':'<details class="fqi"'+(i===0?' open':'')+'><summary class="fqq"><span>'+tx(it.q)+'</span><b>+</b></summary><p class="mu">'+tx(it.a)+'</p></details>').join('')+'</div></div>'};
@@ -153,8 +167,11 @@ S.schedule={name:'일정 · 시간표',
     if(v==='timetable')return '<div class="wrap"><div class="hd tt-h"><div>'+(p.eyebrow!=null?E('eyebrow',p.eyebrow,'p','eb',1):'')+E('title',p.title,'h2','h2')+'</div>'+((p.days&&p.days.length)?'<div class="tt-d">'+p.days.map((d,i)=>E('days.'+i,d,'span','tt-p'+(i===0?' on':''),1)).join('')+'</div>':'')+'</div><ol class="tt">'+p.items.map((it,i)=>'<li>'+E('items.'+i+'.time',it.time,'span','mu tt-t',1)+'<div>'+E('items.'+i+'.title',it.title,'strong','',1)+E('items.'+i+'.text',it.text,'span','mu',1)+'</div>'+(it.place!=null?E('items.'+i+'.place',it.place,'span','tt-pl',1):'')+'</li>').join('')+'</ol></div>';
     return '<div class="wrap">'+head(p)+'<ol class="tl">'+p.items.map((it,i)=>'<li>'+E('items.'+i+'.time',it.time,'span','tlt',1)+'<div>'+E('items.'+i+'.title',it.title,'h3','h3')+E('items.'+i+'.text',it.text,'p','mu')+'</div></li>').join('')+'</ol></div>'}};
 S.team={name:'사람 소개',cols:[3,4],
+  vars:[['grid','여러 명'],['instructor','한 명 (강사·대표 소개)']],
+  vdef:{instructor:{image:'ph1',stats:[{num:'12,000명',label:'누적 수강생'},{num:'4.9',label:'평균 별점'},{num:'30곳',label:'협업 브랜드'}]}},
   opts:[['eyebrow','윗줄 문구','PEOPLE'],['sub','설명 글','설명을 적어주세요.']],
-  r:p=>'<div class="wrap">'+head(p,1)+'<div class="tm cols'+(p.cols||4)+'">'+p.items.map((it,i)=>'<div class="tmi">'+IMG('items.'+i+'.image',it.image,'',p.ratio||'1/1')+E('items.'+i+'.name',it.name,'h3','h3',1)+E('items.'+i+'.role',it.role,'p','mu',1)+'</div>').join('')+'</div></div>'};
+  r:p=>{if((p.variant||'grid')==='instructor')return '<div class="wrap g2 lc ins">'+IMG('image',p.image||'ph1','lc-im','4/5')+'<div class="lc-t">'+(p.eyebrow!=null?E('eyebrow',p.eyebrow,'p','eb',1):'')+E('title',p.title,'h2','h2')+(p.sub!=null?E('sub',p.sub,'p','lead'):'')+((p.stats&&p.stats.length)?'<div class="ins-s">'+p.stats.map((x,i)=>'<div>'+E('stats.'+i+'.num',x.num,'strong','',1)+E('stats.'+i+'.label',x.label,'span','mu',1)+'</div>').join('')+'</div>':'')+'</div></div>';
+    return '<div class="wrap">'+head(p,1)+'<div class="tm cols'+(p.cols||4)+'">'+p.items.map((it,i)=>'<div class="tmi">'+IMG('items.'+i+'.image',it.image,'',p.ratio||'1/1')+E('items.'+i+'.name',it.name,'h3','h3',1)+E('items.'+i+'.role',it.role,'p','mu',1)+'</div>').join('')+'</div></div>'}};
 S.posts={name:'글 목록',cols:[2,3],
   opts:[['eyebrow','윗줄 문구','LATEST'],['sub','설명 글','설명을 적어주세요.']],
   r:p=>'<div class="wrap">'+head(p)+'<div class="ps cols'+(p.cols||3)+'">'+p.items.map((it,i)=>'<article class="pst">'+IMG('items.'+i+'.image',it.image,'','16/10')+'<div class="psm">'+E('items.'+i+'.tag',it.tag,'span','tag',1)+E('items.'+i+'.date',it.date,'span','mu',1)+'</div>'+E('items.'+i+'.title',it.title,'h3','h3')+E('items.'+i+'.text',it.text,'p','mu')+'</article>').join('')+'</div></div>'};
@@ -231,7 +248,12 @@ S.curriculum={name:'커리큘럼 (펼치는 목록)',
   opts:[['eyebrow','윗줄 문구','커리큘럼'],['sub','설명 글','설명을 적어주세요.'],['cta1','버튼',{label:'수강 신청하기',href:'#'}]],
   r:p=>'<div class="wrap g2 cu"><div class="cu-h">'+(p.eyebrow!=null?E('eyebrow',p.eyebrow,'p','eb',1):'')+E('title',p.title,'h2','h2')+(p.sub!=null?E('sub',p.sub,'p','lead'):'')+btns(p)+'</div><div class="cu-l">'+(p.items||[]).map((it,i)=>'<details class="cu-i"'+(i===0||ED?' open':'')+'><summary><span class="cu-n">'+String(i+1).padStart(2,'0')+'</span>'+E('items.'+i+'.title',it.title,'span','cu-t',1)+E('items.'+i+'.meta',it.meta,'span','mu cu-m',1)+'<span class="cu-x" aria-hidden="true"></span></summary><ul class="cu-ls">'+(it.lessons||[]).map((l,j)=>'<li>'+E('items.'+i+'.lessons.'+j,l,'span','',1)+'</li>').join('')+'</ul></details>').join('')+'</div></div>'};
 S.footer={name:'하단 정보',
-  r:p=>'<div class="wrap ft"><div class="ft-l">'+E('brand',p.brand,'strong','logo',1)+E('text',p.text,'p','mu')+'</div><nav class="ft-n">'+p.links.map((l,i)=>'<a href="'+esc(safeHref(l.href))+'"'+(ED?' data-e="links.'+i+'.label" data-sl data-link="links.'+i+'"':'')+'>'+esc(l.label)+'</a>').join('')+'</nav>'+E('copy',p.copy,'p','mu cp',1)+'</div>'};
+  vars:[['basic','기본'],['columns','여러 열 (링크 묶음)'],['simple','한 줄']],
+  vdef:{columns:{groups:[{name:'제품',links:[{label:'기능',href:'#'},{label:'요금제',href:'#'}]},{name:'회사',links:[{label:'소개',href:'#'},{label:'채용',href:'#'}]},{name:'지원',links:[{label:'문의',href:'#'},{label:'도움말',href:'#'}]}]}},
+  r:p=>{const v=p.variant||'basic',lk=(arr,pre)=>(arr||[]).map((l,i)=>'<a href="'+esc(safeHref(l.href))+'"'+(ED?' data-e="'+pre+'.'+i+'.label" data-sl data-link="'+pre+'.'+i+'"':'')+'>'+esc(l.label)+'</a>').join('');
+    if(v==='simple')return '<div class="wrap ft-s">'+E('copy',p.copy,'p','mu cp',1)+'<nav class="ft-n">'+lk(p.links,'links')+'</nav></div>';
+    if(v==='columns')return '<div class="wrap ftc"><div class="ftc-t"><div class="ft-l">'+E('brand',p.brand,'strong','logo',1)+E('text',p.text,'p','mu')+'</div>'+(p.groups||[]).map((g,gi)=>'<div class="ftc-g">'+E('groups.'+gi+'.name',g.name,'strong','',1)+lk(g.links,'groups.'+gi+'.links')+'</div>').join('')+'</div><div class="ftc-b">'+E('copy',p.copy,'p','mu cp',1)+'<nav class="ft-n">'+lk(p.links,'links')+'</nav></div></div>';
+    return '<div class="wrap ft"><div class="ft-l">'+E('brand',p.brand,'strong','logo',1)+E('text',p.text,'p','mu')+'</div><nav class="ft-n">'+lk(p.links,'links')+'</nav>'+E('copy',p.copy,'p','mu cp',1)+'</div>'}};
 
 /* 새로 추가할 때 쓰는 기본 내용 */
 const DEF={
@@ -330,6 +352,23 @@ const CSSX=`
 .cu-ls{list-style:none;margin:0;padding:0 0 22px 36px;display:grid;gap:12px;font-size:15px}.cu-ls li::before{content:"▸";color:var(--mu);margin-right:10px;font-size:11px}
 @media(max-width:960px){.rms.cols3{grid-template-columns:repeat(2,minmax(0,1fr))}.stp.cols4{grid-template-columns:repeat(2,minmax(0,1fr))}.swt{grid-template-columns:repeat(3,minmax(0,1fr))}.lgu{grid-template-columns:1fr}.cu,.spt{gap:36px}}
 @media(max-width:640px){.rms.cols2,.rms.cols3,.stp.cols3,.stp.cols4,.ba{grid-template-columns:1fr}.swt{grid-template-columns:repeat(2,minmax(0,1fr))}.tt-h{flex-direction:column;align-items:flex-start}.tt li{grid-template-columns:64px 1fr;gap:6px 16px}.tt-pl{grid-column:2;justify-self:start}.spt-r{grid-template-columns:1fr;gap:4px}.spt-s{white-space:normal}.g2.spt{grid-template-columns:1fr}.cu-i summary{grid-template-columns:auto 1fr auto}.cu-m{display:none}.inv-im{width:min(100%,260px)}}
+
+.nav-centered{display:grid;grid-template-columns:1fr auto 1fr;gap:24px}.nav-centered .logo{grid-column:2;grid-row:1;justify-self:center}.nav-centered .nl{grid-column:1;grid-row:1;margin:0;justify-self:start}.nav-centered .nr{grid-column:3;grid-row:1;justify-self:end}.nr-l{font-size:14px;color:var(--mu);text-decoration:none;margin-right:8px}
+.nav-minimal .nl{margin-left:auto}
+.stbs{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}.stb{display:flex;flex-direction:column;gap:2px;padding:10px 20px;border-radius:12px;background:var(--fg);color:var(--bg);text-decoration:none}.stb small{font-size:11px;opacity:.75}.stb strong{font-size:16px}
+.hed{display:flex;flex-direction:column;gap:0}.hed-e{font-size:13px;margin:0 0 24px}.hed-t{font-size:clamp(44px,7vw,96px);line-height:1.04;margin:0 0 56px;max-width:none}
+.hed-r{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:48px}.hed-s{margin:0;font-size:15px;line-height:1.7}.hed-g{display:grid;grid-template-columns:2fr 1fr;gap:20px}.hed-g .im{border-radius:var(--r);height:100%;aspect-ratio:auto!important;min-height:360px}
+.hex{display:flex;flex-direction:column;gap:48px}.hex-th{display:flex;align-items:flex-end;gap:.08em;font-size:clamp(64px,13vw,168px)}.hex-st{width:.62em;height:.62em;flex:none;margin-bottom:.08em;color:var(--fg)}.hex-t{font-family:var(--fh);font-weight:var(--hw);letter-spacing:-.05em;font-size:1em;line-height:1;margin:0;max-width:none}
+.hex-b{display:grid;grid-template-columns:1fr auto auto;gap:80px;align-items:end;font-size:14px}.hex-s{margin:0;font-size:15px;line-height:1.7;max-width:360px}
+.bn{display:grid;grid-template-columns:1.4fr 1fr;grid-auto-rows:auto;gap:16px}.bn-c{background:var(--alt);border-radius:var(--r);padding:32px 36px}.sc-alt .bn-c{background:var(--pg,var(--bg))}
+.bn-big{grid-row:span 3}.bn-c .h3{margin:0 0 10px}.bn-c .mu{margin:0;font-size:14px}.bn-big .bn-im{margin-top:28px;border-radius:calc(var(--r) * .7)}.bn-n{display:block;font-family:var(--fh);font-weight:var(--hw);letter-spacing:var(--ht);font-size:44px;line-height:1.1;margin-bottom:8px}
+.bn-dk{background:var(--dark);color:var(--darkfg);--mu:color-mix(in srgb,var(--darkfg) 70%,var(--dark))}
+.tq{text-align:center;max-width:960px}.tq-q{margin:0 0 36px;font-family:var(--fh);font-weight:var(--hw);letter-spacing:var(--ht);font-size:clamp(28px,4.2vw,48px);line-height:1.3}.tq-a{display:inline-flex;align-items:center;gap:14px;text-align:left}.tq-a strong{display:block}.tq-a .mu{font-size:14px}
+.ins{align-items:center}.ins .lc-im{border-radius:var(--r)}.ins-s{display:flex;gap:44px;margin-top:36px;flex-wrap:wrap}.ins-s strong{display:block;font-family:var(--fh);font-weight:var(--hw);letter-spacing:var(--ht);font-size:36px;line-height:1.1}.ins-s .mu{font-size:13px}.ins .lead{margin:0}
+.ftc-t{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:40px;padding-bottom:48px;border-bottom:1px solid var(--ln)}.ftc-g{display:flex;flex-direction:column;gap:10px;font-size:14px}.ftc-g strong{margin-bottom:6px;font-size:14px}.ftc-g a{color:var(--mu);text-decoration:none}.ftc-g a:hover{color:var(--fg)}
+.ftc-b{display:flex;justify-content:space-between;gap:20px;padding-top:24px;font-size:14px}.ftc-b .cp,.ft-s .cp{margin:0;padding:0;border:0;grid-column:auto;font-size:14px}.ft-s{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:8px;padding-bottom:8px}
+@media(max-width:960px){.ftc-t{grid-template-columns:repeat(2,1fr)}.hex-b{grid-template-columns:1fr;gap:16px}.bn{grid-template-columns:1fr}.bn-big{grid-row:auto}}
+@media(max-width:640px){.nav-centered{display:flex}.nav-centered .nl{margin-left:auto}.hed-r{flex-direction:column;align-items:flex-start}.hed-g{grid-template-columns:1fr}.ftc-b,.ft-s{flex-direction:column;align-items:flex-start}.ins-s{gap:28px}}
 
 @media(max-width:960px){.prs.cols4,.prs.cols3{grid-template-columns:repeat(2,minmax(0,1fr))}.lc{gap:36px}.wl-cd{grid-template-columns:1fr;gap:32px}}
 @media(max-width:640px){.pr-h{flex-direction:column;align-items:flex-start}.prs{gap:16px}.cds{gap:8px}.cd{width:auto;flex:1;padding:18px 0 14px}.cd strong{font-size:34px}.rw{grid-template-columns:64px 1fr}.mq-i{font-size:16px}.lk{height:56px}}

@@ -244,8 +244,8 @@ const PALS=[
  ['라벤더',{bg:'#ece7ff',fg:'#1f1538',acc:'#1f1538',accfg:'#ffffff',alt:'#e0d8ff',dark:'#1f1538',darkfg:'#ffffff'}]];
 const COLS=[['bg','배경'],['fg','글자'],['acc','강조색'],['accfg','강조색 위 글자'],['alt','보조 배경'],['dark','어두운 배경'],['darkfg','어두운 배경 글자']];
 const BGS=[['d','기본'],['alt','보조'],['acc','강조색'],['dark','어둡게']];
-const ARRN={items:'항목',plans:'요금제',groups:'분류',links:'링크',bullets:'체크 목록',socials:'SNS 링크',features:'포함 내용',rows:'행',body:'본문 블록',days:'날짜 탭',colors:'색',scale:'글자 크기 표',logos:'로고 예시',lessons:'강의'};
-const NEST={features:'포함 내용',items:'세부 항목'};
+const ARRN={items:'항목',plans:'요금제',groups:'분류',links:'링크',bullets:'체크 목록',socials:'SNS 링크',features:'포함 내용',rows:'행',body:'본문 블록',days:'날짜 탭',colors:'색',scale:'글자 크기 표',logos:'로고 예시',lessons:'강의',badges:'스토어 버튼',stats:'숫자 소개',groups:'분류'};
+const NEST={features:'포함 내용',items:'세부 항목',links:'링크',lessons:'강의'};
 function itemLabel(v,i){if(typeof v==='string')return v||('항목 '+(i+1));for(const k of ['title','name','label','q','time','quote','text','period','hex','role']){if(v&&typeof v[k]==='string'&&v[k].trim())return v[k]}return '항목 '+(i+1)}
 function rng(k,label,min,max,step,val){return '<div class="lsx-f"><label>'+label+'</label><input type="range" data-th="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"></div>'}
 function fontSel(k,label){return '<div class="lsx-f"><label>'+label+'</label><select data-th="'+k+'">'+Object.keys(X.FONTS).map(f=>'<option value="'+f+'"'+(site.theme[k]===f?' selected':'')+'>'+esc(X.FONTS[f].n)+'</option>').join('')+'</select></div>'}
@@ -301,7 +301,7 @@ function onPanelChange(e){
   if(el.dataset.th!=null||el.dataset.site||el.dataset.lk||el.dataset.sp==='anchor'){pushHist();return}
   if(el.dataset.thc){site.theme[el.dataset.thc]=el.checked;commit(true);return}
   if(!sel)return;const s=site.sections[sel.s];
-  if(el.dataset.sp){s[el.dataset.sp]=el.dataset.num!=null?+el.value:el.value;commit();return}
+  if(el.dataset.sp){s[el.dataset.sp]=el.dataset.num!=null?+el.value:el.value;if(el.dataset.sp==='variant'){const dv=((S[s.type]||{}).vdef||{})[el.value];if(dv)Object.keys(dv).forEach(k=>{if(s[k]==null)s[k]=clone(dv[k])})}commit();return}
   if(el.dataset.tg){s[el.dataset.tg]=el.checked;commit();return}
   if(el.dataset.opt){const k=el.dataset.opt,o=(S[s.type].opts||[]).find(x=>x[0]===k);s._off=s._off||{};
     if(el.checked){s[k]=s._off[k]!=null?s._off[k]:clone(o[2]);delete s._off[k]}else{if(s[k]!=null)s._off[k]=s[k];s[k]=null}
@@ -408,7 +408,7 @@ const AI_T=[
  ['next','Next.js + Tailwind',"아래 디자인을 Next.js(App Router) + TypeScript + Tailwind CSS 프로젝트로 만들어 주세요. 섹션마다 컴포넌트 파일로 나누고, 색·둥글기·최대 폭은 CSS 변수로 한곳에 정의해 주세요. 글꼴은 next/font로 불러오고, 사진은 next/image를 써 주세요."],
  ['react','React + Vite',"아래 디자인을 React + Vite + TypeScript 프로젝트로 만들어 주세요. 섹션마다 컴포넌트로 나누고, 스타일은 CSS 변수 기반의 일반 CSS 파일로 정리해 주세요."],
  ['wp','워드프레스',"아래 디자인을 워드프레스 블록 테마(Full Site Editing)로 만들어 주세요. theme.json에 색·글꼴·간격을 정의하고, 섹션은 블록 패턴으로 만들어 주세요."]];
-const KN={brand:'로고',eyebrow:'윗줄 문구',title:'제목',sub:'설명',text:'본문',note:'작은 안내',by:'글쓴이',name:'이름',bio:'소개',tags:'태그',copy:'저작권 문구',button:'버튼',ph:'입력칸 안내',role:'직함·지역',meta:'글 정보 줄',author:'작성자',count:'오른쪽 개수',label:'안내 문구',proof:'신청 인원 문구',value:'내용',period:'기간',tag:'분류',year:'연도',price:'가격',desc:'설명',num:'숫자',quote:'후기 문장'};
+const KN={brand:'로고',eyebrow:'윗줄 문구',title:'제목',sub:'설명',text:'본문',note:'작은 안내',by:'글쓴이',name:'이름',bio:'소개',tags:'태그',copy:'저작권 문구',button:'버튼',ph:'입력칸 안내',role:'직함·지역',meta:'글 정보 줄',author:'작성자',count:'오른쪽 개수',label:'안내 문구',proof:'신청 인원 문구',value:'내용',period:'기간',tag:'분류',year:'연도',price:'가격',desc:'설명',num:'숫자',quote:'후기 문장',link:'오른쪽 글자 링크',image2:'두 번째 이미지',aside:'가운데 작은 문구',scroll:'스크롤 안내'};
 const BGN={alt:'보조 배경',acc:'강조색 배경',dark:'어두운 배경'};
 function isImg(v){return typeof v==='string'&&/^(data:image\/|ph\d$)/.test(v)}
 function brief(v,imgs){
@@ -459,8 +459,9 @@ function aiPrompt(tk,withHTML){
     L.push('','### '+(i+1)+'. '+comps[i]+' — '+(d.name||s.type)+(v?' ('+v+')':'')+(s.bg&&s.bg!=='d'?' · '+BGN[s.bg]:'')+(s.anchor?' · id="'+s.anchor+'"':''));
     if(s.cols)L.push('- 한 줄에 '+s.cols+'개');if(s.reverse)L.push('- 이미지를 왼쪽에');if(s.form===true)L.push('- 문의 입력 폼(이름, 이메일/연락처, 메시지)');
     Object.keys(s).forEach(k=>{if(['type','bg','variant','cols','anchor','_off','ratio','reverse'].includes(k))return;const val=s[k];if(val==null||val==='')return;
+      if(k==='star'){if(val)L.push('- 큰 제목 뒤에 별 모양(✦ 모양 SVG) 장식');return}
       if(k==='form'){if(typeof val==='object')L.push('- 이메일 입력칸 "'+val.ph+'" + 버튼 "'+val.button+'"');return}
-      if(Array.isArray(val)){if(!val.length)return;L.push('- '+(k==='items'?'항목':k==='plans'?'요금제':k==='groups'?'분류':k==='links'?'링크':k==='bullets'?'체크 목록':k==='socials'?'SNS 링크':k==='rows'?'행':k==='body'?'본문 블록(순서대로)':k)+' ('+val.length+'개):');val.forEach(x=>L.push('  - '+brief(x,imgs)));return}
+      if(Array.isArray(val)){if(!val.length)return;L.push('- '+(k==='items'?'항목':k==='plans'?'요금제':k==='groups'?'분류':k==='links'?'링크':k==='bullets'?'체크 목록':k==='socials'?'SNS 링크':k==='rows'?'행':k==='body'?'본문 블록(순서대로)':(ARRN[k]||k))+' ('+val.length+'개):');val.forEach(x=>L.push('  - '+brief(x,imgs)));return}
       L.push('- '+(KN[k]||(k==='image'||k==='avatar'?'이미지':/^cta/.test(k)?'버튼':k))+': '+brief(val,imgs))});
   });
   L.push('');
