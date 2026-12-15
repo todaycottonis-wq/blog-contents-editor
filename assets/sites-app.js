@@ -408,7 +408,7 @@ const AI_T=[
  ['next','Next.js + Tailwind',"아래 디자인을 Next.js(App Router) + TypeScript + Tailwind CSS 프로젝트로 만들어 주세요. 섹션마다 컴포넌트 파일로 나누고, 색·둥글기·최대 폭은 CSS 변수로 한곳에 정의해 주세요. 글꼴은 next/font로 불러오고, 사진은 next/image를 써 주세요."],
  ['react','React + Vite',"아래 디자인을 React + Vite + TypeScript 프로젝트로 만들어 주세요. 섹션마다 컴포넌트로 나누고, 스타일은 CSS 변수 기반의 일반 CSS 파일로 정리해 주세요."],
  ['wp','워드프레스',"아래 디자인을 워드프레스 블록 테마(Full Site Editing)로 만들어 주세요. theme.json에 색·글꼴·간격을 정의하고, 섹션은 블록 패턴으로 만들어 주세요."]];
-const KN={brand:'로고',eyebrow:'윗줄 문구',title:'제목',sub:'설명',text:'본문',note:'작은 안내',by:'글쓴이',name:'이름',bio:'소개',tags:'태그',copy:'저작권 문구',button:'버튼',ph:'입력칸 안내'};
+const KN={brand:'로고',eyebrow:'윗줄 문구',title:'제목',sub:'설명',text:'본문',note:'작은 안내',by:'글쓴이',name:'이름',bio:'소개',tags:'태그',copy:'저작권 문구',button:'버튼',ph:'입력칸 안내',role:'직함·지역',meta:'글 정보 줄',author:'작성자',count:'오른쪽 개수',label:'안내 문구',proof:'신청 인원 문구',value:'내용',period:'기간',tag:'분류',year:'연도',price:'가격',desc:'설명',num:'숫자',quote:'후기 문장'};
 const BGN={alt:'보조 배경',acc:'강조색 배경',dark:'어두운 배경'};
 function isImg(v){return typeof v==='string'&&/^(data:image\/|ph\d$)/.test(v)}
 function brief(v,imgs){
@@ -416,6 +416,7 @@ function brief(v,imgs){
   if(isImg(v))return imgLabel(v,imgs);
   if(typeof v==='string')return v.replace(/\n/g,' / ');
   if(Array.isArray(v))return v.map(x=>brief(x,imgs)).filter(Boolean).join(', ');
+  if(typeof v==='object'&&v&&v.t&&'text' in v&&Object.keys(v).length===2)return ({p:'[문단] ',h:'[소제목] ',q:'[인용] '}[v.t]||'')+v.text;
   if(typeof v==='object'){if('label' in v&&'href' in v)return '버튼 "'+v.label+'"('+v.href+')';
     return Object.keys(v).filter(k=>k!=='featured'&&k!=='icon'&&v[k]!=null&&v[k]!=='').map(k=>brief(v[k],imgs)).filter(Boolean).join(' | ')+(v.featured?' (추천 강조)':'')}
   return String(v);
@@ -459,7 +460,7 @@ function aiPrompt(tk,withHTML){
     if(s.cols)L.push('- 한 줄에 '+s.cols+'개');if(s.reverse)L.push('- 이미지를 왼쪽에');if(s.form===true)L.push('- 문의 입력 폼(이름, 이메일/연락처, 메시지)');
     Object.keys(s).forEach(k=>{if(['type','bg','variant','cols','anchor','_off','ratio','reverse'].includes(k))return;const val=s[k];if(val==null||val==='')return;
       if(k==='form'){if(typeof val==='object')L.push('- 이메일 입력칸 "'+val.ph+'" + 버튼 "'+val.button+'"');return}
-      if(Array.isArray(val)){if(!val.length)return;L.push('- '+(k==='items'?'항목':k==='plans'?'요금제':k==='groups'?'분류':k==='links'?'링크':k==='bullets'?'체크 목록':k==='socials'?'SNS 링크':k)+' ('+val.length+'개):');val.forEach(x=>L.push('  - '+brief(x,imgs)));return}
+      if(Array.isArray(val)){if(!val.length)return;L.push('- '+(k==='items'?'항목':k==='plans'?'요금제':k==='groups'?'분류':k==='links'?'링크':k==='bullets'?'체크 목록':k==='socials'?'SNS 링크':k==='rows'?'행':k==='body'?'본문 블록(순서대로)':k)+' ('+val.length+'개):');val.forEach(x=>L.push('  - '+brief(x,imgs)));return}
       L.push('- '+(KN[k]||(k==='image'||k==='avatar'?'이미지':/^cta/.test(k)?'버튼':k))+': '+brief(val,imgs))});
   });
   L.push('');
