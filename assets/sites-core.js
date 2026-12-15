@@ -185,6 +185,20 @@ S.location={name:'오시는 길 · 영업시간',
   r:p=>'<div class="wrap g2 lc'+(p.reverse?' rev':'')+'">'+IMG('image',p.image,'lc-im','4/3')+'<div class="lc-t">'+(p.eyebrow!=null?E('eyebrow',p.eyebrow,'p','eb',1):'')+E('title',p.title,'h2','h2')+'<dl class="rows">'+(p.rows||[]).map((r,i)=>'<div class="rw">'+E('rows.'+i+'.label',r.label,'dt','mu',1)+E('rows.'+i+'.value',r.value,'dd','',1)+'</div>').join('')+'</dl>'+btns(p)+'</div></div>'};
 S.links={name:'링크 버튼 모음',
   r:p=>'<div class="wrap lk-w">'+(p.title!=null?'<div class="hd c">'+E('title',p.title,'h2','h2')+'</div>':'')+'<div class="lks">'+(p.items||[]).map((l,i)=>'<a class="lk'+(i===0?' lk-p':'')+'" href="'+esc(safeHref(l.href))+'"'+(ED?' data-e="items.'+i+'.label" data-sl data-link="items.'+i+'"':'')+'>'+esc(l.label)+'</a>').join('')+'</div></div>'};
+S.profile={name:'프로필 소개',
+  vars:[['compact','가운데 정렬'],['left','왼쪽 정렬']],
+  opts:[['role','직함 · 지역','디자이너 · 서울'],['socials','링크 목록',[{label:'Instagram',href:'#'}]]],
+  r:p=>{const v=p.variant||'compact',so=(p.socials&&p.socials.length)?'<div class="pf-so">'+p.socials.map((l,i)=>'<a href="'+esc(safeHref(l.href))+'"'+(ED?' data-e="socials.'+i+'.label" data-sl data-link="socials.'+i+'"':'')+'>'+esc(l.label)+'</a>').join('')+'</div>':'';
+    if(v==='left')return '<div class="wrap pf pf-l"><div class="pf-h">'+IMG('avatar',p.avatar,'pf-av','1/1')+'<div>'+E('name',p.name,'h3','pf-n',1)+E('role',p.role,'p','mu',1)+'</div></div>'+E('bio',p.bio,'p','pf-b')+so+'</div>';
+    return '<div class="wrap pf pf-c">'+IMG('avatar',p.avatar,'pf-av','1/1')+E('name',p.name,'h2','pf-n',1)+E('role',p.role,'p','mu',1)+E('bio',p.bio,'p','pf-b')+so+'</div>'}};
+S.resume={name:'이력서 · 경력',
+  r:p=>'<div class="wrap rs">'+(p.groups||[]).map((g,gi)=>'<div class="rsg">'+E('groups.'+gi+'.name',g.name,'h3','rsn mu',1)+'<div class="rsl">'+(g.items||[]).map((it,i)=>'<div class="rsi">'+E('groups.'+gi+'.items.'+i+'.period',it.period,'span','rsp mu',1)+'<div>'+E('groups.'+gi+'.items.'+i+'.title',it.title,'strong','',1)+E('groups.'+gi+'.items.'+i+'.text',it.text,'span','mu',1)+'</div></div>').join('')+'</div></div>').join('')+'</div>'};
+S.projects={name:'프로젝트 목록',
+  opts:[['count','오른쪽 개수','12개']],
+  r:p=>'<div class="wrap pj"><div class="pj-h">'+E('label',p.label,'span','mu',1)+(p.count!=null?E('count',p.count,'span','mu',1):'')+'</div>'+(p.items||[]).map((it,i)=>'<a class="pj-r" href="'+esc(safeHref(it.href))+'"'+(ED?' data-link="items.'+i+'"':'')+'>'+E('items.'+i+'.title',it.title,'span','pj-t',1)+E('items.'+i+'.tag',it.tag,'span','pj-g mu',1)+E('items.'+i+'.year',it.year,'span','pj-y mu',1)+'</a>').join('')+'</div>'};
+S.article={name:'글 상세',
+  opts:[['image','대표 이미지','ph2'],['author','작성자','작성자 · 직함']],
+  r:p=>'<div class="wrap ar">'+E('meta',p.meta,'p','mu ar-m',1)+E('title',p.title,'h1','ar-t')+(p.author!=null?'<div class="ar-a">'+IMG('avatar',p.avatar||'ph1','ar-av','1/1')+E('author',p.author,'span','',1)+'</div>':'')+(p.image!=null?IMG('image',p.image,'ar-im','16/9'):'')+'<div class="ar-b">'+(p.body||[]).map((b,i)=>b.t==='h'?E('body.'+i+'.text',b.text,'h3','ar-h'):b.t==='q'?E('body.'+i+'.text',b.text,'blockquote','ar-q'):E('body.'+i+'.text',b.text,'p','ar-p')).join('')+'</div></div>'};
 S.footer={name:'하단 정보',
   r:p=>'<div class="wrap ft"><div class="ft-l">'+E('brand',p.brand,'strong','logo',1)+E('text',p.text,'p','mu')+'</div><nav class="ft-n">'+p.links.map((l,i)=>'<a href="'+esc(safeHref(l.href))+'"'+(ED?' data-e="links.'+i+'.label" data-sl data-link="links.'+i+'"':'')+'>'+esc(l.label)+'</a>').join('')+'</nav>'+E('copy',p.copy,'p','mu cp',1)+'</div>'};
 
@@ -213,6 +227,10 @@ const DEF={
   marquee:{items:['첫 번째 문구','두 번째 문구','세 번째 문구','네 번째 문구']},
   location:{image:'ph5',eyebrow:'오시는 길',title:'가까운 역에서\n걸어서 4분',rows:[{label:'주소',value:'서울 성동구 성수이로 00, 2층'},{label:'평일',value:'09:00 – 21:00'},{label:'주말',value:'10:00 – 20:00'},{label:'휴무',value:'매주 월요일'}],cta1:{label:'지도 앱으로 보기',href:'#'},cta2:{label:'전화 걸기',href:'tel:'}},
   links:{items:[{label:'가장 먼저 보여줄 링크',href:'#'},{label:'두 번째 링크',href:'#'},{label:'세 번째 링크',href:'#'},{label:'네 번째 링크',href:'#'}]},
+  profile:{variant:'compact',avatar:'ph1',name:'김서윤',role:'프로덕트 디자이너 · 서울',bio:'사람들이 덜 헤매는 화면을 만들어요. 지금은 핀테크 스타트업에서 결제 경험을 설계하고 있어요.',socials:[{label:'Instagram',href:'#'},{label:'LinkedIn',href:'#'},{label:'Email',href:'mailto:'}]},
+  resume:{groups:[{name:'경력',items:[{period:'2022 — 지금',title:'프로덕트 디자이너',text:'페이 · 결제 경험 리드'},{period:'2019 — 2022',title:'UX 디자이너',text:'커머스랩 · 장바구니·주문 개편'}]},{name:'학력',items:[{period:'2013 — 2017',title:'시각디자인 학사',text:'한국대학교'}]},{name:'수상',items:[{period:'2023',title:'레드닷 디자인 어워드',text:'결제 앱 리디자인'}]}]},
+  projects:{label:'선택한 작업 (2019 — 2027)',count:'12개',items:[{title:'프로젝트 이름',tag:'분류 · 종류',year:'2027',href:'#'},{title:'프로젝트 이름',tag:'분류',year:'2026',href:'#'},{title:'프로젝트 이름',tag:'분류',year:'2025',href:'#'}]},
+  article:{meta:'가이드 · 5분 읽기 · 2027년 3월 2일',title:'글 제목을 두 줄 이내로\n적어주세요',author:'작성자 · 직함',avatar:'ph1',image:'ph2',body:[{t:'p',text:'첫 문단을 적어주세요. 독자가 가장 먼저 읽는 글이에요.'},{t:'h',text:'1. 소제목'},{t:'p',text:'본문을 이어서 적어주세요.'},{t:'q',text:'“기억에 남는 한 줄을 인용으로 넣을 수 있어요.”'}]},
   footer:{brand:'브랜드',text:'한 줄 소개',links:[{label:'이용약관',href:'#'},{label:'개인정보처리방침',href:'#'}],copy:'© 2026 브랜드'},
 };
 
@@ -237,6 +255,19 @@ const CSSX=`
 .lk-w{max-width:560px}.lks{display:flex;flex-direction:column;gap:14px}
 .lk{display:flex;align-items:center;justify-content:center;height:62px;border-radius:var(--rb);border:1px solid var(--ln);background:var(--bg);color:var(--fg);font-weight:600;font-size:16px;text-decoration:none;transition:transform .15s}.lk:hover{transform:translateY(-1px)}
 .lk-p{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.pf{max-width:720px}.pf-c{text-align:center;display:flex;flex-direction:column;align-items:center}.pf-av{width:96px;border-radius:50%;margin-bottom:20px}.pf-n{margin:0;font-family:var(--fh);font-weight:var(--hw);letter-spacing:var(--ht);font-size:36px;line-height:1.2}
+.pf-c .mu{margin:6px 0 0;font-size:15px}.pf-b{margin:24px 0 0;font-size:18px;line-height:1.75;max-width:620px}.pf-so{display:flex;gap:20px;margin-top:22px;font-size:14px}.pf-so a{color:var(--mu);text-decoration:none}.pf-so a:hover{color:var(--fg)}
+.pf-l{margin-left:auto;margin-right:auto;max-width:var(--mw)}.pf-h{display:flex;align-items:center;gap:18px}.pf-l .pf-av{width:64px;margin:0}.pf-l .pf-n{font-size:22px}.pf-l .mu{margin:2px 0 0;font-size:14px}.pf-l .pf-b{max-width:720px;margin-top:28px}
+.rs{display:flex;flex-direction:column;gap:72px}.rsg{display:grid;grid-template-columns:207px 1fr;gap:0}.rsn{margin:0;font-size:14px;font-weight:500;font-family:var(--fb);letter-spacing:0}
+.rsl{display:flex;flex-direction:column;gap:28px}.rsi{display:grid;grid-template-columns:172px 1fr;gap:0}.rsp{font-size:14px;padding-top:2px}.rsi strong{display:block;font-size:16px}.rsi .mu{font-size:15px}
+.pj-h{display:flex;justify-content:space-between;font-size:14px;padding-bottom:20px;border-bottom:1px solid var(--ln)}
+.pj-r{display:grid;grid-template-columns:1fr 200px 80px;align-items:center;gap:24px;padding:26px 0;border-bottom:1px solid var(--ln);color:var(--fg);text-decoration:none}
+.pj-t{font-family:var(--fh);font-weight:var(--hw);letter-spacing:var(--ht);font-size:clamp(34px,5vw,56px);line-height:1.15}.pj-y{text-align:right}.pj-g,.pj-y{font-size:14px}.pj-r:hover .pj-t{color:var(--acc)}
+.ar{max-width:760px}.ar-m{font-size:14px;margin:0 0 20px}.ar-t{font-family:var(--fh);font-weight:var(--hw);letter-spacing:var(--ht);font-size:clamp(34px,5vw,52px);line-height:1.18;margin:0 0 28px}
+.ar-a{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500;margin-bottom:40px}.ar-av{width:32px;border-radius:50%}.ar-im{border-radius:var(--r);margin-bottom:40px}
+.ar-b{font-size:17px;line-height:1.85}.ar-p{margin:0 0 20px}.ar-h{font-size:22px;margin:40px 0 16px;font-family:var(--fh);font-weight:var(--hw);letter-spacing:var(--ht)}
+.ar-q{margin:32px 0;padding:4px 0 4px 20px;border-left:3px solid var(--acc);color:var(--mu);font-size:18px}
+@media(max-width:640px){.rsg{grid-template-columns:1fr;gap:16px}.rsi{grid-template-columns:1fr;gap:4px}.rs{gap:48px}.pj-r{grid-template-columns:1fr auto;gap:6px 16px;padding:20px 0}.pj-g{grid-column:1;grid-row:2}.pj-y{grid-column:2;grid-row:1}.pf-b{font-size:16px}}
 @media(max-width:960px){.prs.cols4,.prs.cols3{grid-template-columns:repeat(2,minmax(0,1fr))}.lc{gap:36px}.wl-cd{grid-template-columns:1fr;gap:32px}}
 @media(max-width:640px){.pr-h{flex-direction:column;align-items:flex-start}.prs{gap:16px}.cds{gap:8px}.cd{width:auto;flex:1;padding:18px 0 14px}.cd strong{font-size:34px}.rw{grid-template-columns:64px 1fr}.mq-i{font-size:16px}.lk{height:56px}}
 `;
