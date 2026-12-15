@@ -338,8 +338,16 @@ body,.sec{--mu:color-mix(in srgb,var(--fg) 62%,var(--bg));--ln:color-mix(in srgb
   .sub{flex-direction:column}.sub .btn{width:100%}.bts .btn{flex:1}.hm .h1{font-size:44px}
 }`;
 
+/* 피그마 'Theme' 변수 모드 3종 (Layered Studio 웹사이트 템플릿 초안과 같은 값)
+   bg/fg/acc(accent)/accfg(on-accent)/alt(surface)/dark·darkfg(inverse-bg·fg)/fh·fb(font)/r(radius/card)/rb(radius/button)
+   Warm은 피그마에 inverse 값이 없어 fg·bg를 맞바꿔 씀 */
+const THEMES={
+  mono:{n:'Mono',d:'흰 바탕 · 파랑',t:{bg:'#ffffff',fg:'#0b0b0c',acc:'#2f5bff',accfg:'#ffffff',alt:'#f5f5f3',dark:'#0b0b0c',darkfg:'#ffffff',fh:'pretendard',fb:'pretendard',hw:600,ht:-0.045,r:16,rb:999,pill:true,mw:1120,h1:56}},
+  warm:{n:'Warm',d:'크림 · 브라운 · 명조 제목',t:{bg:'#f6f1e9',fg:'#2a211a',acc:'#a4532b',accfg:'#ffffff',alt:'#ede5d8',dark:'#2a211a',darkfg:'#f6f1e9',fh:'serif',fb:'pretendard',hw:600,ht:-0.045,r:4,rb:4,pill:false,mw:1120,h1:56}},
+  night:{n:'Night',d:'검정 · 라임',t:{bg:'#0e0e10',fg:'#f4f4f2',acc:'#d7ff5a',accfg:'#0e0e10',alt:'#17171a',dark:'#f4f4f2',darkfg:'#0e0e10',fh:'pretendard',fb:'pretendard',hw:600,ht:-0.045,r:20,rb:12,pill:false,mw:1120,h1:56}}
+};
 function themeCSS(t){
-  return ':root{--bg:'+t.bg+';--fg:'+t.fg+';--acc:'+t.acc+';--accfg:'+t.accfg+';--alt:'+t.alt+';--dark:'+t.dark+';--darkfg:'+(t.darkfg||'#fff')+';--fh:'+fam(t.fh)+';--fb:'+fam(t.fb)+';--hw:'+(t.hw||700)+';--ht:'+(t.ht==null?-0.03:t.ht)+'em;--tt:'+(t.upper?'uppercase':'none')+';--r:'+(t.r==null?16:t.r)+'px;--rb:'+(t.pill?'999px':Math.min(t.r==null?16:t.r,18)+'px')+';--mw:'+(t.mw||1200)+'px;--h1max:'+(t.h1||80)+'px}';
+  return ':root{--bg:'+t.bg+';--fg:'+t.fg+';--acc:'+t.acc+';--accfg:'+t.accfg+';--alt:'+t.alt+';--dark:'+t.dark+';--darkfg:'+(t.darkfg||'#fff')+';--fh:'+fam(t.fh)+';--fb:'+fam(t.fb)+';--hw:'+(t.hw||700)+';--ht:'+(t.ht==null?-0.03:t.ht)+'em;--tt:'+(t.upper?'uppercase':'none')+';--r:'+(t.r==null?16:t.r)+'px;--rb:'+(t.rb!=null?t.rb+'px':t.pill?'999px':Math.min(t.r==null?16:t.r,18)+'px')+';--mw:'+(t.mw||1200)+'px;--h1max:'+(t.h1||80)+'px}';
 }
 const NAV_JS='<script>document.querySelectorAll(".nav-tg").forEach(function(b){b.addEventListener("click",function(){b.closest(".s-nav").classList.toggle("open")})});document.querySelectorAll(".s-nav .nl a").forEach(function(a){a.addEventListener("click",function(){a.closest(".s-nav").classList.remove("open")})});document.querySelectorAll("form").forEach(function(f){f.addEventListener("submit",function(e){e.preventDefault()})})<\/script>';
 
@@ -356,5 +364,5 @@ function buildHTML(site,mode,text){
   return '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>'+esc(site.title||site.name||'웹사이트')+'</title>\n'+(site.desc?'<meta name="description" content="'+esc(site.desc)+'">\n':'')+'<meta name="generator" content="Layered Studio">\n'+fontHead(t,mode||'html',text)+'\n<style>\n'+themeCSS(t)+'\n'+CSS+'\n</style>\n</head>\n<body>\n'+renderBody(site,false)+'\n'+(mode==='html'?NAV_JS:'')+'\n</body>\n</html>\n';
 }
 
-Object.assign(X,{FONTS,fam,fontHead,IC,ICON_KEYS,icon,esc,tx,getP,setP,clone,S,DEF,CSS,themeCSS,renderBody,buildHTML});
+Object.assign(X,{THEMES,FONTS,fam,fontHead,IC,ICON_KEYS,icon,esc,tx,getP,setP,clone,S,DEF,CSS,themeCSS,renderBody,buildHTML});
 })();

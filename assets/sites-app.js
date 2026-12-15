@@ -255,6 +255,7 @@ function renderPanel(){
   if(!sel||!site.sections[sel.s]){
     P.innerHTML='<h4>사이트 설정</h4><div class="lsx-sub">섹션을 클릭하면 그 섹션의 설정이 나와요.</div>'
      +'<div class="lsx-g"><div class="lsx-gl">검색·공유 정보</div><div class="lsx-w"><label>페이지 제목 (브라우저 탭)</label><input type="text" data-site="title" value="'+esc(site.title||'')+'"></div><div class="lsx-w"><label>한 줄 설명</label><textarea data-site="desc">'+esc(site.desc||'')+'</textarea></div></div>'
+     +'<div class="lsx-g"><div class="lsx-gl">테마</div><div class="lsx-pal">'+Object.keys(X.THEMES).map(k=>{const th=X.THEMES[k];return '<button data-x="theme" data-k="'+k+'" title="'+th.n+' · '+th.d+'"><i style="background:'+th.t.bg+'"></i><i style="background:'+th.t.acc+'"></i><i style="background:'+th.t.fg+'"></i></button>'}).join('')+'</div><div class="lsx-sub">Mono · Warm · Night. 색·제목 서체·모서리가 한 번에 바뀌어요.</div></div>'
      +'<div class="lsx-g"><div class="lsx-gl">색 조합</div><div class="lsx-pal">'+PALS.map((p,i)=>'<button data-x="pal" data-i="'+i+'" title="'+p[0]+'"><i style="background:'+p[1].bg+'"></i><i style="background:'+p[1].acc+'"></i><i style="background:'+p[1].fg+'"></i></button>').join('')+'</div>'
      +COLS.map(c=>'<div class="lsx-f"><label>'+c[1]+'</label><span class="lsx-col"><code>'+esc(t[c[0]]||'')+'</code><input type="color" data-th="'+c[0]+'" value="'+esc(t[c[0]]||'#ffffff')+'"></span></div>').join('')+'</div>'
      +'<div class="lsx-g"><div class="lsx-gl">글꼴</div>'+fontSel('fh','제목')+fontSel('fb','본문')+rng('hw','제목 굵기',300,900,50,t.hw||700)+rng('ht','제목 자간',-0.08,0.04,0.005,t.ht==null?-0.03:t.ht)+rng('h1','큰 제목 크기',48,160,2,t.h1||80)
@@ -328,6 +329,7 @@ function onEdClick(e){
   if(a==='dup'){site.sections.splice(i+1,0,clone(site.sections[i]));sel={s:i+1};return commit()}
   if(a==='del'){if(site.sections.length<=1)return deps.toast('섹션이 하나는 있어야 해요');site.sections.splice(i,1);sel=null;deps.toast('섹션을 지웠어요 · ↶로 되돌릴 수 있어요');return commit()}
   if(a==='pal'){Object.assign(site.theme,PALS[i][1]);return commit(true)}
+  if(a==='theme'){const th=X.THEMES[x.dataset.k];if(th){Object.assign(site.theme,th.t);return commit(false)}return}
   if(!sel)return;const s=site.sections[sel.s];
   if(a==='upimg')return pickImage(url=>{setP(s,sel.img,url);commit()});
   if(a==='ph'){setP(s,sel.img,'ph'+x.dataset.n);return commit()}
