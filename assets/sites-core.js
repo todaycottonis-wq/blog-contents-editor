@@ -179,7 +179,7 @@ S.cta={name:'행동 유도 (CTA)',
   vars:[['box','박스'],['band','띠'],['subscribe','이메일 구독']],
   opts:[['sub','설명 글','설명을 적어주세요.'],['cta2','보조 버튼',{label:'문의하기',href:'#'}],['note','작은 안내 문구','언제든 해지할 수 있어요.']],
   r:p=>{const v=p.variant||'box';
-    const form=v==='subscribe'?'<form class="sub"><input type="email" placeholder="'+esc(p.ph||'이메일 주소')+'"'+(ED?' readonly tabindex="-1"':'')+'>'+(p.cta1?'<button class="btn btn-p" type="submit"'+(ED?' data-e="cta1.label" data-sl':'')+'>'+esc(p.cta1.label)+'</button>':'')+'</form>':btns(p);
+    const form=(v==='subscribe'||(v==='band'&&p.ph))?'<form class="sub"><input type="email" placeholder="'+esc(p.ph||'이메일 주소')+'"'+(ED?' readonly tabindex="-1"':'')+'>'+(p.cta1?'<button class="btn btn-p" type="submit"'+(ED?' data-e="cta1.label" data-sl':'')+'>'+esc(p.cta1.label)+'</button>':'')+'</form>':btns(p);
     return '<div class="wrap"><div class="ctab ctab-'+v+'"><div>'+E('title',p.title,'h2','h2')+(p.sub!=null?E('sub',p.sub,'p','lead'):'')+'</div><div class="ctr">'+form+(p.note!=null?E('note',p.note,'p','note'):'')+'</div></div></div>'}};
 S.contact={name:'연락처 · 오시는 길',
   opts:[['eyebrow','윗줄 문구','CONTACT'],['image','지도/사진 영역','ph5']],toggles:[['form','문의 입력 폼']],
@@ -489,6 +489,7 @@ body,.sec{--mu:color-mix(in srgb,var(--fg) 62%,var(--bg));--ln:color-mix(in srgb
 .ctab .btn-p{background:var(--accfg);color:var(--acc)}.ctab .btn-s{border-color:var(--ln)}.ctab .bts{margin-top:0;justify-content:flex-end}.ctab .sub{margin:0;max-width:none}.ctab .sub input{background:color-mix(in srgb,var(--accfg) 12%,var(--acc));border-color:var(--ln);color:var(--accfg)}.ctab .sub input::placeholder{color:var(--mu)}
 .ctab-band{background:transparent;color:inherit;padding:0;--fg:inherit;border-radius:0}.sec .ctab-band{--mu:color-mix(in srgb,currentColor 62%,transparent)}.ctab-band .btn-p{background:var(--acc);color:var(--accfg)}
 .sc-acc .ctab-band .btn-p{background:var(--accfg);color:var(--acc)}
+.ctab-band .sub input{background:var(--pg,var(--bg));color:var(--fg);border-color:transparent}.sc-acc .ctab-band .sub input{background:color-mix(in srgb,var(--accfg) 12%,var(--acc));color:var(--accfg)}
 .ctr .note{margin-top:12px}.ctab-box .ctr,.ctab-subscribe .ctr{text-align:right}.ctab-subscribe .ctr{text-align:left}
 /* 연락처 */
 .ct{align-items:start}.cti{display:grid;gap:20px;margin-top:40px}.cti div{display:grid;grid-template-columns:110px 1fr;gap:16px;padding-top:20px;border-top:1px solid var(--ln)}.cti dt{color:var(--mu);font-size:15px}.cti dd{white-space:pre-line}

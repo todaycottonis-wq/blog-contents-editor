@@ -107,3 +107,10 @@
 - 내보내기: HTML 한 파일(반응형, 프리텐다드 CDN + Google Fonts, 모바일 메뉴 스크립트), 전체 화면 PNG 데스크톱 1440px / 모바일 390px(숨은 iframe에 html-to-image CDN 로드, 캔버스 한도 때문에 배율 자동 조정). 트래킹 이벤트 `site_start`, `site_export`.
 - 템플릿 문구·브랜드명은 모두 가상, 실제 서비스(피그마 등) 템플릿 복제 아님.
 - **AI에게 넘기기**(내보내기 메뉴, `aiModal`/`aiPrompt`): 누가 어떤 AI에 붙여도 같은 결과가 나오게 만든 '제작 전달서'(마크다운). 구성: 이 문서 우선 선언 → 할 일(대상: HTML 한 파일 / Next.js+Tailwind / React+Vite / 워드프레스) → 고정 규칙 7개(문구·섹션 수·토큰·반응형 기준 등) → 고정 파일 구조(섹션별 `01-Header.tsx` 식 이름, `CN` 맵) → 디자인 토큰 CSS → 섹션 목록 → 사진 파일 → 기준 HTML(기본 포함, 업로드 사진 data URL은 `image-N.jpg`로 치환) → 자가 점검표. 복사 / .md 저장 / 사진 저장(JSZip). 트래킹 `site_export` f=`ai_<대상>`.
+
+## 2026-12-15 웹사이트 템플릿 19종 (feat/website-templates 브랜치, 아직 main 미병합)
+- 피그마 `5VtQPvUPUC2LgmM0bgIvPk`(섹션 라이브러리 + 템플릿 19종)을 앱으로 이식. 최종 퍼블리시 전이라 **main 병합·PR·배포 금지**, 브랜치 푸시(Vercel 미리보기)만.
+- `sites-core.js`: 테마 3종 `THEMES`(mono/warm/night = 피그마 변수 모드), CSS 변수 `--pg`(페이지 바탕, `.sc-alt` 안 카드용), 섹션 추가(waitlist·products·marquee·location·links·profile·resume·projects·article·exhibition·rooms·process·invitation·specimen·curriculum), 변형 추가(nav centered/minimal, hero app/editorial/expressive, features bento, testimonials quote, team instructor, footer columns/simple, schedule timetable). `S.<type>.vdef` = 변형별 기본 필드(변형 바꿀 때 비어 있는 필드만 채움). CTA band는 `ph`가 있으면 이메일 입력칸 표시.
+- `sites-templates.js`: 옛 12종을 버리고 19종으로 교체(분류 biz 6 · personal 5 · place 4 · event 4). 헬퍼(`mk`,`nav`,`fcol`,`faq`…)로 섹션을 쌓는 방식, 테마는 `X.THEMES[...]` 복사. 문구는 피그마 그대로(FAQ·요금제 등 피그마에 없던 답변·항목은 업종에 맞게 작성).
+- 모바일은 피그마 375 시안을 따르지 않고 앱 자체 규칙 사용(사용자 지시).
+- 검증: 19종 × 렌더 오류 0 · 가로 스크롤 없음(1280), Playwright 편집기 테스트(`edtest` 47 · `vtest` 13) 통과, 갤러리에서 19종 모두 편집기 열림. 미검증: 실제 `/sites`(로그인 게이트), PNG 내보내기, 사진 업로드, 태블릿/모바일 미리보기.
